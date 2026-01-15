@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Defects</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Defects</h1>
+        <a th:href="@{/defects/new}" class="btn btn-primary">Add New Defect</a>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table>
+                    <thead>
+                    <tr>
+                        <th>Defect Name</th>
+                        <th>Description</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${defects.empty}">
+                        <td colspan="3" class="empty-state">
+                            <p>No defects found. Click "Add New Defect" to create one.</p>
+                        </td>
+                    </tr>
+                    <tr th:each="defect : ${defects}">
+                        <td th:text="${defect.defectName}">Defect Name</td>
+                        <td th:text="${defect.defectDescription}">Description</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a th:href="@{/defects/{id}/edit(id=${defect.id})}" class="btn btn-sm btn-secondary">Edit</a>
+                                <form th:action="@{/defects/{id}/delete(id=${defect.id})}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+        </div>
+        <div th:if="${defects.totalPages > 1}" class="pagination">
+            <a th:if="${defects.hasPrevious()}" th:href="@{/defects(page=${defects.number - 1})}">Previous</a>
+            <span th:text="${defects.number + 1} + ' of ' + ${defects.totalPages}"></span>
+            <a th:if="${defects.hasNext()}" th:href="@{/defects(page=${defects.number + 1})}">Next</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

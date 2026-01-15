@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${area.id != null ? 'Edit Area' : 'New Area'}">Area Form</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title" th:text="${area.id != null ? 'Edit Area' : 'New Area'}">Area Form</h1>
+        <a th:href="@{/areas}" class="btn btn-outline">← Back to List</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/areas/save}" th:object="${area}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-group">
+                    <label for="areaName" class="form-label">Area Name:</label>
+                    <input type="text" id="areaName" th:field="*{areaName}" class="form-control" required>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a th:href="@{/areas}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

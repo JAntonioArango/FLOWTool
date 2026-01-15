@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Daily Report Form</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <style>
+        /* Make calendar icon white in dark mode */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title" th:text="${dailyReportWrapper.dailyReport.id != null} ? 'Edit Daily Report' : 'New Daily Report'">Daily Report Form</h1>
+        <a th:href="@{/daily-reports}" class="btn btn-outline">← Back to List</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/daily-reports/save}" th:object="${dailyReportWrapper}" method="post">
+                <input type="hidden" th:field="*{dailyReport.id}" />
+
+                <div class="form-group">
+                    <label class="form-label" for="date">Date:</label>
+                    <input type="date" class="form-control" id="date" th:field="*{dailyReport.date}" required />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="employee">Employee:</label>
+                    <select class="form-control" id="employee" th:field="*{dailyReport.employeeId}" required>
+                        <option value="">Select Employee</option>
+                        <option th:each="employee : ${employees}"
+                                th:value="${employee.id}"
+                                th:text="${employee.employeeName}">Employee</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="hoursWorked">Hours Worked:</label>
+                    <input type="number" step="0.01" class="form-control" id="hoursWorked" th:field="*{dailyReport.hoursWorked}" required />
+                </div>
+
+                <hr>
+
+                <h2>Activities</h2>
+                <div id="activities-container">
+                    <!-- Activity form fields will be dynamically added here -->
+                </div>
+                <button type="button" class="btn btn-secondary" onclick="addActivityForm()">Add Activity</button>
+
+                <hr>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a th:href="@{/daily-reports}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const procedures = /*[[${procedures}]]*/ [] || [];
+    let activityCount = 0;
+
+    function addActivityForm() {
+        activityCount++;
+        const container = document.getElementById('activities-container');
+        const activityForm = document.createElement('div');
+        activityForm.classList.add('activity-form');
+        activityForm.innerHTML = `
+            <h3>Activity ${activityCount}</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="opNumber${activityCount}">OP Number:</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="opNumber${activityCount}" name="activities[${activityCount-1}].opNumber" class="form-control" inputmode="numeric">
+                        <button type="button" class="btn btn-outline" onclick="searchOp(this)">Search</button>
+                    </div>
+                </div>
+            </div>
+            <input type="hidden" name="activities[${activityCount-1}].op.id" id="opIdHidden${activityCount}">
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="productReference${activityCount}">Reference:</label>
+                    <input type="text" id="productReference${activityCount}" class="form-control" readonly placeholder="Reference will be loaded from OP">
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="opProjectMachine${activityCount}" class="form-label">OP Project:</label>
+                <input type="text" id="opProjectMachine${activityCount}" class="form-control" readonly placeholder="OP Project will be loaded from OP">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="quantity${activityCount}">OP Quantity:</label>
+                    <input type="text" id="quantity${activityCount}" class="form-control" inputmode="numeric" readonly placeholder="OP Quantity will be loaded from OP">
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="procedureId${activityCount}">Procedure:</label>
+                    <select id="procedureId${activityCount}" name="activities[${activityCount-1}].procedure.id" class="form-control">
+                        <option value="">-- Select Procedure --</option>
+                        ${procedures.map(p => `<option value="${p.id}">${p.procedureName}</option>`).join('')}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label for="projectMachine${activityCount}" class="form-label">Project/Machine:</label>
+                <select id="projectMachine${activityCount}" name="activities[${activityCount-1}].projectMachine.id" class="form-control">
+                    <option value="">Select Project/Machine</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label" for="durationMinutes${activityCount}">Duration (min):</label>
+                    <input type="number" id="durationMinutes${activityCount}" name="activities[${activityCount-1}].time" class="form-control" min="1" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="realQuantity${activityCount}">Real Quantity:</label>
+                    <input type="number" id="realQuantity${activityCount}" name="activities[${activityCount-1}].realQuantity" class="form-control" min="1">
+                </div>
+            </div>
+            <button type="button" class="btn btn-danger" onclick="removeActivityForm(this)">Remove</button>
+        `;
+        container.appendChild(activityForm);
+
+        const procedureSelect = activityForm.querySelector('select[id^="procedureId"]');
+        procedureSelect.addEventListener('change', function() {
+            fetchAndPopulateProjectMachines(this.value, activityForm);
+        });
+    }
+
+    function removeActivityForm(button) {
+        button.closest('.activity-form').remove();
+    }
+
+    function fetchAndPopulateProjectMachines(procedureId, activityForm) {
+        const projectMachineSelect = activityForm.querySelector('select[id^="projectMachine"]');
+        projectMachineSelect.innerHTML = '<option value="">Select Project/Machine</option>';
+
+        if (procedureId) {
+            fetch(`/projects-machines/api/projects-machines/by-procedure/${procedureId}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(projectMachines => {
+                    projectMachines.forEach(pm => {
+                        const option = document.createElement('option');
+                        option.value = pm.id;
+                        option.textContent = pm.name;
+                        projectMachineSelect.appendChild(option);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching project machines:', error);
+                    alert('Error loading project machines. Please try again.');
+                });
+        }
+    }
+
+    function searchOp(button) {
+        const activityForm = button.closest('.activity-form');
+        const opNumber = activityForm.querySelector('input[inputmode="numeric"]').value.trim();
+        if (!opNumber) {
+            alert('Please enter an OP number');
+            return;
+        }
+
+        fetch(`/api/ops/search/${opNumber}`)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('OP not found');
+                }
+                return response.json();
+            })
+            .then(op => {
+                activityForm.querySelector('input[id^="opIdHidden"]').value = op.id || '';
+                activityForm.querySelector('input[id^="productReference"]').value = op.productReference || '';
+                activityForm.querySelector('input[id^="opProjectMachine"]').value = op.projectMachineName || '';
+                activityForm.querySelector('input[id^="quantity"]').value = op.quantity || '';
+
+                if (op.projectMachineId) {
+                    activityForm.querySelector('select[id^="projectMachine"]').value = op.projectMachineId;
+                }
+            })
+            .catch(error => {
+                alert('OP not found: ' + opNumber);
+                console.error('Error:', error);
+            });
+    }
+    /*]]>*/
+</script>
+
+</body>
+</html>

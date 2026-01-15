@@ -1,0 +1,49 @@
+package com.roda.criflow.entities;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+@Entity
+@Table(name = "ncs")
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+public class Nc {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "procedure_id")
+    private Long procedureId;
+
+    @Column(name = "defect_id")
+    private Long defectId;
+
+    @Column(name = "employee_id")
+    private Long employeeId;
+
+    @Column(name = "op_id")
+    private Long opId;
+
+    @Column(name = "quantity")
+    private Long quantity;
+
+    @Column(name = "nc_quantity")
+    private Long ncQuantity;
+
+    @Column(name = "product_reference")
+    private String productReference;
+
+    @Column(name = "project_machine_id")
+    private Long projectMachineId;
+
+    @Column(name = "created_at")
+    private String createdAt;
+
+    @Column(name = "updated_at")
+    private String updatedAt;
+}

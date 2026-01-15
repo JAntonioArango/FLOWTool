@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${quota.id != null ? 'Edit Quota' : 'New Quota'}">Quota Form</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title" th:text="${quota.id != null ? 'Edit Quota' : 'New Quota'}">Quota Form</h1>
+        <a th:href="@{/quotas}" class="btn btn-outline">← Back to List</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/quotas/save}" th:object="${quota}" method="post" onsubmit="return validateForm()">
+                <input type="hidden" th:field="*{id}">
+
+                <!-- quotas/form.html -->
+                <div class="form-group">
+                    <label for="procedureId">Procedure:</label>
+                    <select id="procedureId" name="procedureId" class="form-control" required>
+                        <option value="">Select Procedure</option>
+                        <option th:each="procedure : ${procedures}"
+                                th:value="${procedure.id}"
+                                th:text="${procedure.procedureName}"
+                                th:selected="${quota.procedureId == procedure.id}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="projectMachineId">Project/Machine:</label>
+                    <select id="projectMachineId" name="projectMachine.id" class="form-control" required>
+                        <option value="">Select Project/Machine</option>
+                        <!-- This will be populated by JavaScript -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="secondsPerUnit">Seconds per Unit:</label>
+                    <input type="number" id="secondsPerUnit" name="secondsPerUnit"
+                           class="form-control" step="0.001"
+                           th:value="${quota.secondsPerUnit}" required />
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a th:href="@{/quotas}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const procedureSelect = document.getElementById('procedureId');
+        const projectMachineSelect = document.getElementById('projectMachineId');
+
+        // Handle procedure change
+        procedureSelect.addEventListener('change', function() {
+            const procedureId = this.value;
+
+            // Clear project machine dropdown
+            projectMachineSelect.innerHTML = '<option value="">Select Project/Machine</option>';
+
+            if (procedureId) {
+                // Fetch project machines for selected procedure
+                fetch(`/projects-machines/api/projects-machines/by-procedure/${procedureId}`)
+                    .then(response => {
+                        console.log('Response status:', response.status);
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(projectMachines => {
+                        console.log('Received project machines:', projectMachines);
+                        projectMachines.forEach(pm => {
+                            const option = document.createElement('option');
+                            option.value = pm.id;
+                            option.textContent = pm.name;
+                            // If editing existing quota, select the current project machine
+                            if ('[[${quota.projectMachine?.id}]]' == pm.id) {
+                                option.selected = true;
+                            }
+                            projectMachineSelect.appendChild(option);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error fetching project machines:', error);
+                        alert('Error loading project machines. Please try again.');
+                    });
+            }
+        });
+
+        // If editing existing quota, trigger the change event to load project machines
+        if (procedureSelect.value) {
+            procedureSelect.dispatchEvent(new Event('change'));
+        }
+    });
+</script>
+</body>
+</html>

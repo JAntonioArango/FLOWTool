@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Defect Form</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title" th:text="${defect.id != null} ? 'Edit Defect' : 'New Defect'">Defect Form</h1>
+        <a th:href="@{/defects}" class="btn btn-outline">← Back to List</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/defects/save}" th:object="${defect}" method="post">
+                <input type="hidden" th:field="*{id}" />
+
+                <div class="form-group">
+                    <label class="form-label" for="defectName">Defect Name:</label>
+                    <input type="text" class="form-control" id="defectName" th:field="*{defectName}" required />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="defectDescription">Description:</label>
+                    <textarea class="form-control" id="defectDescription" th:field="*{defectDescription}" required></textarea>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a th:href="@{/defects}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

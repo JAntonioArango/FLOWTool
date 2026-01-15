@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${user.id == null ? 'New User' : 'Edit User'} + ' - CRIFlow'">User Form - CRIFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title" th:text="${user.id == null ? 'New User' : 'Edit User'}">User Form</h1>
+        <a th:href="@{/users}" class="btn btn-outline">← Back to List</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/users/save}" th:object="${user}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-group">
+                    <label for="userName" class="form-label">UserName:</label>
+                    <input type="text" id="userName" th:field="*{username}" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password" class="form-label">Password:</label>
+                    <input type="password" id="password" th:field="*{password}" class="form-control"
+                           th:required="${user.id == null}"
+                           th:placeholder="${user.id != null ? 'Leave blank to keep current password' : ''}">
+                    <small th:if="${user.id != null}" style="color: var(--text-light);">Leave blank to keep current password</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="role" class="form-label">Role:</label>
+                    <select id="role" th:field="*{role}" class="form-control" required>
+                        <option value="">Select Role</option>
+                        <option value="Root">Root</option>
+                        <option value="Admin">Admin</option>
+                        <option value="Leader">Leader</option>
+                        <option value="Employee">Employee</option>
+                    </select>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a th:href="@{/users}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

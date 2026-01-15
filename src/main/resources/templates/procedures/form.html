@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${procedure.id == null ? 'New Procedure' : 'Edit Procedure'} + ' - CRIFlow'">Procedure Form - CRIFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title" th:text="${procedure.id == null ? 'New Procedure' : 'Edit Procedure'}">Procedure Form</h1>
+        <a th:href="@{/procedures}" class="btn btn-outline">← Back to List</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/procedures/save}" th:object="${procedure}" method="post">
+                <input type="hidden" th:field="*{id}">
+
+                <div class="form-group">
+                    <label for="procedureName" class="form-label">Procedure Name:</label>
+                    <input type="text" id="procedureName" th:field="*{procedureName}" class="form-control" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="area" class="form-label">Area:</label>
+                    <select id="area" th:field="*{area.id}" class="form-control" required>
+                        <option value="">-- Select Area --</option>
+                        <option th:each="area : ${areas}" th:value="${area.id}" th:text="${area.areaName}">Area</option>
+                    </select>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a th:href="@{/procedures}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

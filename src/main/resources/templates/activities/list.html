@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Activities - CRIFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Activities</h1>
+        <a th:href="@{/activities/new}" class="btn btn-primary">Add New Activity</a>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Employee</th>
+                    <th>Duration (min)</th>
+                    <th>Procedure</th>
+                    <th>OP Number</th>
+                    <th>Reference</th>
+                    <th>Project/Machine</th>
+                    <th>OP Quantity</th>
+                    <th>Real Quantity</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:if="${#lists.isEmpty(activities.content)}">
+                    <td colspan="11" class="empty-state">
+                        <p>No activities found. Click "Add New Activity" to create one.</p>
+                    </td>
+                </tr>
+
+                <tr th:each="activity : ${activities.content}">
+                    <td th:text="${activity.activityDate}"></td>
+                    <td th:text="${activity.employee != null ? activity.employee.employeeName : 'N/A'}">Employee</td>
+                    <td th:text="${activity.time}"></td>
+                    <td th:text="${activity.procedure != null ? activity.procedure.procedureName : 'N/A'}">Procedure</td>
+                    <td th:text="${activity.op != null ? activity.op.opNumber : 'N/A'}"></td>
+                    <td th:text="${activity.op != null ? activity.op.productReference : 'N/A'}"></td>
+                    <td th:text="${activity.projectMachine != null ? activity.projectMachine.name : 'N/A'}"></td>
+                    <td th:text="${activity.op != null ? activity.op.quantity : 'N/A'}"></td>
+                    <td th:text="${activity.realQuantity}"></td>
+                    <td>
+                        <div class="action-buttons">
+                            <a th:href="@{/activities/{id}/edit(id=${activity.id})}"
+                               class="btn btn-sm btn-secondary">Edit</a>
+
+                            <form th:action="@{/activities/{id}/delete(id=${activity.id})}"
+                                  method="post" style="display:inline;">
+                                <button type="submit"
+                                        class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Are you sure?')">
+                                    Delete
+                                </button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+
+            </table>
+        </div>
+        <div th:if="${activities.totalPages > 1}" class="pagination">
+            <a th:if="${activities.hasPrevious()}" th:href="@{/activities(page=${activities.number - 1})}">Previous</a>
+            <span th:text="${activities.number + 1} + ' of ' + ${activities.totalPages}"></span>
+            <a th:if="${activities.hasNext()}" th:href="@{/activities(page=${activities.number + 1})}">Next</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

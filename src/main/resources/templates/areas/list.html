@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Areas - CRIFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Areas</h1>
+        <a th:href="@{/areas/new}" class="btn btn-primary">Add New Area</a>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Area Name</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${areas.empty}">
+                    <td colspan="2" class="empty-state">
+                        <p>No areas found. Click "Add New Area" to create one.</p>
+                    </td>
+                </tr>
+                <tr th:each="area : ${areas}">
+                    <td th:text="${area.areaName}">Area Name</td>
+                    <td>
+                        <div class="action-buttons" style="justify-content: center;">
+                            <a th:href="@{/areas/{id}/edit(id=${area.id})}" class="btn btn-sm btn-secondary">Edit</a>
+                            <form th:action="@{/areas/{id}/delete(id=${area.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${areas.totalPages > 1}" class="pagination">
+            <a th:if="${areas.hasPrevious()}" th:href="@{/areas(page=${areas.number - 1})}">Previous</a>
+            <span th:text="${areas.number + 1} + ' of ' + ${areas.totalPages}"></span>
+            <a th:if="${areas.hasNext()}" th:href="@{/areas(page=${areas.number + 1})}">Next</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

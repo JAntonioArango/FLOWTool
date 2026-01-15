@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Machines - CRIFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Machines</h1>
+        <a th:href="@{/machines/new}" class="btn btn-primary">Add New Machine</a>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Machine Name</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${machines.empty}">
+                    <td colspan="2" class="empty-state">
+                        <p>No machines found. Click "Add New Machine" to create one.</p>
+                    </td>
+                </tr>
+                <tr th:each="machine : ${machines}">
+                    <td th:text="${machine.machineName}">Machine Name</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a th:href="@{/machines/edit/{id}(id=${machine.id})}" class="btn btn-secondary btn-sm">Edit</a>
+                            <a th:href="@{/machines/delete/{id}(id=${machine.id})}" class="btn btn-danger btn-sm"
+                               onclick="return confirm('Are you sure you want to delete this machine?')">Delete</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${machines.totalPages > 1}" class="pagination">
+            <a th:if="${machines.hasPrevious()}" th:href="@{/machines(page=${machines.number - 1})}">Previous</a>
+            <span th:text="${machines.number + 1} + ' of ' + ${machines.totalPages}"></span>
+            <a th:if="${machines.hasNext()}" th:href="@{/machines(page=${machines.number + 1})}">Next</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

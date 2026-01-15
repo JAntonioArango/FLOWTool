@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Procedures</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Procedures</h1>
+        <a th:href="@{/procedures/new}" class="btn btn-primary">Add New Procedure</a>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table>
+                    <thead>
+                    <tr>
+                        <th>Procedure Name</th>
+                        <th>Area Name</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${procedures.empty}">
+                        <td colspan="3" class="empty-state">
+                            <p>No procedures found. Click "Add New Procedure" to create one.</p>
+                        </td>
+                    </tr>
+                    <tr th:each="procedure : ${procedures}">
+                        <td th:text="${procedure.procedureName}">Procedure Name</td>
+                        <td th:text="${procedure.area.areaName}">Area Name</td>
+                        <td>
+                            <div class="action-buttons" style="justify-content: center;">
+                                <a th:href="@{/procedures/{id}/edit(id=${procedure.id})}" class="btn btn-sm btn-secondary">Edit</a>
+                                <form th:action="@{/procedures/{id}/delete(id=${procedure.id})}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+        </div>
+        <div th:if="${procedures.totalPages > 1}" class="pagination">
+            <a th:if="${procedures.hasPrevious()}" th:href="@{/procedures(page=${procedures.number - 1})}">Previous</a>
+            <span th:text="${procedures.number + 1} + ' of ' + ${procedures.totalPages}"></span>
+            <a th:if="${procedures.hasNext()}" th:href="@{/procedures(page=${procedures.number + 1})}">Next</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

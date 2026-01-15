@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${activity.id != null ? 'Edit Activity' : 'New Activity'}">Activity Form</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <style>
+        /* Make calendar icon white in dark mode */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title" th:text="${activity.id != null ? 'Edit Activity' : 'New Activity'}">Activity Form</h1>
+        <a th:href="@{/activities}" class="btn btn-outline">← Back to List</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+
+            <form th:action="@{/activities/save}" th:object="${activity}" method="post">
+                <input type="hidden" th:field="*{id}" />
+                <input type="hidden" th:field="*{op.id}" id="opIdHidden" />
+
+                <!-- EMPLOYEE -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="employeeId">Employee:</label>
+                        <select id="employeeId" th:field="*{employee.id}" class="form-control">
+                            <option value="">-- Select Employee --</option>
+                            <option th:each="employee : ${employees}"
+                                    th:value="${employee.id}"
+                                    th:text="${employee.employeeName}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- DATE & DURATION -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="activityDate">Activity Date:</label>
+                        <input type="date" id="activityDate" th:field="*{activityDate}" class="form-control" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="durationMinutes">Duration (min):</label>
+                        <input type="number" id="durationMinutes" th:field="*{time}" class="form-control" min="1" required>
+                    </div>
+                </div>
+
+                <!-- SELECTS -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="procedureId">Procedure:</label>
+                        <select id="procedureId" th:field="*{procedure.id}" class="form-control">
+                            <option value="">-- Select Procedure --</option>
+                            <option th:each="procedure : ${procedures}"
+                                    th:value="${procedure.id}"
+                                    th:text="${procedure.procedureName}">
+                            </option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- PROJECT/MACHINE -->
+                <div class="form-group">
+                    <label for="projectMachineId" class="form-label">Project/Machine:</label>
+                    <select id="projectMachineId" th:field="*{projectMachine.id}" class="form-control">
+                        <option value="">Select Project/Machine</option>
+                        <!-- This will be populated by JavaScript -->
+                    </select>
+                </div>
+
+                <!-- OP NUMBER -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="opNumber">OP Number:</label>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" id="opNumber" name="opNumber" class="form-control" inputmode="numeric" th:value="${activity.op != null ? activity.op.opNumber : ''}">
+                            <button type="button" id="searchOpBtn" class="btn btn-outline">Search</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- REFERENCE -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="productReference">Reference:</label>
+                        <input type="text" id="productReference" th:value="${activity.op != null ? activity.op.productReference : ''}" class="form-control" readonly placeholder="Reference will be loaded from OP">
+                    </div>
+                </div>
+
+                <!-- OP PROJECT/MACHINE -->
+                <div class="form-group">
+                    <label for="opProjectMachine" class="form-label">OP Project:</label>
+                    <input type="text" id="opProjectMachine" class="form-control" th:value="${activity.op != null and activity.op.projectMachine != null ? activity.op.projectMachine.name : ''}" readonly placeholder="OP Project will be loaded from OP">
+                </div>
+
+                <!-- OP QUANTITY -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="quantity">OP Quantity:</label>
+                        <input type="text" id="quantity" th:value="${activity.op != null ? activity.op.quantity : ''}" class="form-control" inputmode="numeric" readonly placeholder="OP Quantity will be loaded from OP">
+                    </div>
+                </div>
+
+                <!-- REAL QUANTITY -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="realQuantity">Real Quantity:</label>
+                        <input type="number" id="realQuantity" th:field="*{realQuantity}" class="form-control" min="1">
+                    </div>
+                </div>
+
+                <!-- BUTTONS -->
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary"
+                            th:text="${activity.id != null ? 'Update' : 'Create'}">
+                        Save
+                    </button>
+                    <a th:href="@{/activities}" class="btn btn-outline">Cancel</a>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+
+<script th:inline="javascript">
+    document.addEventListener('DOMContentLoaded', function() {
+        const procedureSelect = document.getElementById('procedureId');
+        const projectMachineSelect = document.getElementById('projectMachineId');
+        const initialProjectMachineId = /*[[${activity.projectMachine?.id}]]*/ null;
+
+        // Function to fetch and populate project machines
+        function fetchAndPopulateProjectMachines(procedureId, selectedProjectMachineId) {
+            // Clear project machine dropdown
+            projectMachineSelect.innerHTML = '<option value="">Select Project/Machine</option>';
+
+            if (procedureId) {
+                fetch(`/projects-machines/api/projects-machines/by-procedure/${procedureId}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error(`HTTP error! status: ${response.status}`);
+                        }
+                        return response.json();
+                    })
+                    .then(projectMachines => {
+                        projectMachines.forEach(pm => {
+                            const option = document.createElement('option');
+                            option.value = pm.id;
+                            option.textContent = pm.name;
+                            if (selectedProjectMachineId && selectedProjectMachineId == pm.id) {
+                                option.selected = true;
+                            }
+                            projectMachineSelect.appendChild(option);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error fetching project machines:', error);
+                        alert('Error loading project machines. Please try again.');
+                    });
+            }
+        }
+
+        // Handle procedure change
+        procedureSelect.addEventListener('change', function() {
+            fetchAndPopulateProjectMachines(this.value, null); // Pass null for selectedProjectMachineId on change
+        });
+
+        // Initial load for edit mode
+        if (procedureSelect.value) {
+            fetchAndPopulateProjectMachines(procedureSelect.value, initialProjectMachineId);
+        }
+
+        // OP Number search logic
+        document.getElementById('searchOpBtn').addEventListener('click', function() {
+            const opNumber = document.getElementById('opNumber').value.trim();
+            if (!opNumber) {
+                alert('Please enter an OP number');
+                return;
+            }
+
+            fetch(`/api/ops/search/${opNumber}`)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('OP not found');
+                    }
+                    return response.json();
+                })
+                .then(op => {
+                    document.getElementById('productReference').value = op.productReference || '';
+                    document.getElementById('quantity').value = op.quantity || '';
+                    document.getElementById('opIdHidden').value = op.id || '';
+
+                    if (op.projectMachineName) {
+                        document.getElementById('opProjectMachine').value = op.projectMachineName;
+                    }
+                })
+                .catch(error => {
+                    alert('OP not found: ' + opNumber);
+                    console.error('Error:', error);
+                });
+        });
+
+        // OP Number range validation
+        document.getElementById('opNumber').addEventListener('change', function() {
+            const opNumber = parseInt(this.value, 10);
+            if (!isNaN(opNumber) && (opNumber < 50000 || opNumber > 200000)) {
+                alert('OP Number is outside the allowed range (50000 - 200000). Please edit it.');
+            }
+        });
+    });
+</script>
+
+</html>

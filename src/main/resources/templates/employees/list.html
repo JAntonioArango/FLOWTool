@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Employees</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Employees</h1>
+        <a th:href="@{/employees/new}" class="btn btn-primary">Add New Employee</a>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table>
+                    <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Username</th>
+                        <th>Active</th>
+                        <th>Actions</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(employees)}">
+                        <td colspan="4" class="empty-state">
+                            <p>No employees found. Click "Add New Employee" to create one.</p>
+                        </td>
+                    </tr>
+                    <tr th:each="employee : ${employees}">
+                        <td th:text="${employee.employeeName}">John Doe</td>
+                        <td th:text="${employee.user != null ? employee.user.username : 'N/A'}">Username</td>
+                        <td>
+                            <span th:if="${employee.active}" class="badge badge-success">Active</span>
+                            <span th:unless="${employee.active}" class="badge badge-danger">Inactive</span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <a th:href="@{/employees/{id}/edit(id=${employee.id})}" class="btn btn-sm btn-secondary">Edit</a>
+                                <form th:action="@{/employees/{id}/delete(id=${employee.id})}" method="post" style="display: inline;">
+                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+        </div>
+        <div th:if="${employees.totalPages > 1}" class="pagination">
+            <a th:if="${employees.hasPrevious()}" th:href="@{/employees(page=${employees.number - 1})}">Previous</a>
+            <span th:text="${employees.number + 1} + ' of ' + ${employees.totalPages}"></span>
+            <a th:if="${employees.hasNext()}" th:href="@{/employees(page=${employees.number + 1})}">Next</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

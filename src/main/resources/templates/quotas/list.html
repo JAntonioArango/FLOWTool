@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quotas - CRIFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">Quotas</h1>
+        <a th:href="@{/quotas/new}" class="btn btn-primary">Add New Quota</a>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>Procedure Name</th>
+                    <th>Project/Machine</th>
+                    <th>Second per unit</th>
+                    <th>Units per hour</th>
+                    <th>Created At</th>
+                    <th>Updated At</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${quotas.isEmpty()}">
+                    <td colspan="7" class="empty-state">
+                        <p>No quotas found. Click "Add New Quota" to create one.</p>
+                    </td>
+                </tr>
+                <tr th:each="quota : ${quotas}">
+                    <td>
+                        <span th:each="procedure : ${procedures}"
+                              th:if="${procedure.id == quota.procedureId}"
+                              th:text="${procedure.procedureName}">Procedure Name</span>
+                    </td>
+                    <td th:text="${quota.projectMachine != null ? quota.projectMachine.name : ''}"></td>
+                    <td th:text="${quota.secondsPerUnit}">300</td>
+                    <td th:text="${quota.secondsPerUnit > 0 ? #numbers.formatDecimal(3600 / quota.secondsPerUnit, 0, 'COMMA', 0, 'POINT') : 0}">Units per hour</td>
+                    <td th:text="${#temporals.format(quota.createdAt, 'yyyy/MM/dd')}">Date</td>
+                    <td th:text="${#temporals.format(quota.updatedAt, 'yyyy/MM/dd')}">Date</td>
+                    <td>
+                        <div class="action-buttons">
+                            <a th:href="@{/quotas/{id}/edit(id=${quota.id})}" class="btn btn-sm btn-secondary">Edit</a>
+                            <form th:action="@{/quotas/{id}/delete(id=${quota.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${quotas.totalPages > 1}" class="pagination">
+            <a th:if="${quotas.hasPrevious()}" th:href="@{/quotas(page=${quotas.number - 1})}">Previous</a>
+            <span th:text="${quotas.number + 1} + ' of ' + ${quotas.totalPages}"></span>
+            <a th:if="${quotas.hasNext()}" th:href="@{/quotas(page=${quotas.number + 1})}">Next</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

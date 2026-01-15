@@ -1,0 +1,81 @@
+<!-- templates/fragments/navbar.html -->
+<div th:fragment="navbar">
+    <nav class="navbar">
+        <div class="navbar-container">
+            <a th:href="@{/}" class="btn-auth btn-brand">
+                <span>CRIFlow</span>
+            </a>
+            <ul class="navbar-menu" id="navbarMenu">
+                <li class="navbar-item"><a th:href="@{/wip}" class="navbar-link">WIP</a></li>
+                <li class="navbar-item"><a th:href="@{/indicators}" class="navbar-link">Indicators</a></li>
+                <li class="navbar-item"><a th:href="@{/daily-reports}" class="navbar-link">Daily Reports</a></li>
+                <li class="navbar-item"><a th:href="@{/activities}" class="navbar-link">Activities</a></li>
+                <li class="navbar-item"><a th:href="@{/ops}" class="navbar-link">OPs</a></li>
+                <li class="navbar-item"><a th:href="@{/ncs}" class="navbar-link">NCs</a></li>
+            </ul>
+            <div class="navbar-auth" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+                <div sec:authorize="isAuthenticated()">
+                    <form th:action="@{/logout}" method="post" style="display: inline;">
+                        <button type="submit" class="btn-auth btn-login">Logout</button>
+                    </form>
+                </div>
+                <div sec:authorize="!isAuthenticated()">
+                    <a th:href="@{/login}" class="btn-auth btn-login">Login</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <button id="theme-switcher" class="theme-switcher">
+        <svg class="sun-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m8.66-15.66l-.707.707M4.04 19.96l-.707.707M21 12h-1M4 12H3m15.66 8.66l-.707-.707M4.04 4.04l-.707-.707M12 18a6 6 0 100-12 6 6 0 000 12z"/>
+        </svg>
+        <svg class="moon-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+    </button>
+
+    <script>
+        (function() {
+            // Apply theme immediately to prevent flash
+            var theme = localStorage.getItem('theme');
+            if (theme === 'white-theme') {
+                document.body.classList.add('white-theme');
+            }
+
+            document.addEventListener('DOMContentLoaded', function() {
+                const themeSwitcher = document.getElementById('theme-switcher');
+                const sunIcon = document.querySelector('.sun-icon');
+                const moonIcon = document.querySelector('.moon-icon');
+
+                function applyThemeUI(theme) {
+                    if (theme === 'white-theme') {
+                        if(sunIcon) sunIcon.style.display = 'none';
+                        if(moonIcon) moonIcon.style.display = 'block';
+                    } else {
+                        if(sunIcon) sunIcon.style.display = 'block';
+                        if(moonIcon) moonIcon.style.display = 'none';
+                    }
+                }
+
+                if(themeSwitcher) {
+                    themeSwitcher.addEventListener('click', function() {
+                        let theme = localStorage.getItem('theme');
+                        if (theme === 'white-theme') {
+                            localStorage.removeItem('theme');
+                            document.body.classList.remove('white-theme');
+                            applyThemeUI(null);
+                        } else {
+                            localStorage.setItem('theme', 'white-theme');
+                            document.body.classList.add('white-theme');
+                            applyThemeUI('white-theme');
+                        }
+                    });
+                }
+
+                // Initialize UI
+                applyThemeUI(localStorage.getItem('theme'));
+            });
+        })();
+    </script>
+</div>

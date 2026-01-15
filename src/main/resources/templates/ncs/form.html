@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${nc.id == null ? 'New NC' : 'Edit NC'} + ' - CRIFlow'">NC Form - CRIFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title" th:text="${nc.id == null ? 'New Non-Conformity' : 'Edit Non-Conformity'}">NC Form</h1>
+        <a th:href="@{/ncs}" class="btn btn-outline">← Back to List</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/ncs/save}" th:object="${nc}" method="post">
+                <input type="hidden" th:field="*{id}">
+                <input type="hidden" th:field="*{opId}" id="opIdHidden">
+                <input type="hidden" th:field="*{procedureId}" id="procedureIdHidden">
+                <input type="hidden" th:field="*{projectMachineId}" id="projectMachineIdHidden">
+
+                <!-- EMPLOYEE -->
+                <div class="form-group">
+                    <label for="employee" class="form-label">Employee:</label>
+                    <select id="employee" th:field="*{employeeId}" class="form-control" required>
+                        <option value="">-- Select Employee --</option>
+                        <option th:each="employee : ${employees}" th:value="${employee.id}" th:text="${employee.employeeName}">Employee</option>
+                    </select>
+                </div>
+
+                <!-- OP NUMBER -->
+                <div class="form-group">
+                    <label for="opNumber" class="form-label">OP Number:</label>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="opNumber" name="opNumber" class="form-control">
+                        <button type="button" id="searchOpBtn" class="btn btn-outline">Search</button>
+                    </div>
+                </div>
+
+                <!-- REFERENCE -->
+                <div class="form-group">
+                    <label for="productReference" class="form-label">Reference:</label>
+                    <input type="text" id="productReference" th:field="*{productReference}" class="form-control" readonly placeholder="Reference will be loaded from OP">
+                </div>
+
+                <!-- OP QUANTITY -->
+                <div class="form-group">
+                    <label for="quantity" class="form-label">OP Quantity:</label>
+                    <input type="number" id="quantity" th:field="*{quantity}" class="form-control" readonly min="1" placeholder="OP Quantity will be loaded from OP">
+                </div>
+
+                <!-- NC QUANTITY -->
+                <div class="form-group">
+                    <label for="ncQuantity" class="form-label">NC Quantity:</label>
+                    <input type="number" id="ncQuantity" th:field="*{ncQuantity}" class="form-control" required min="1">
+                </div>
+
+                <!-- DEFECT -->
+                <div class="form-group">
+                    <label for="defect" class="form-label">Defect:</label>
+                    <select id="defect" th:field="*{defectId}" class="form-control" required>
+                        <option value="">-- Select Defect --</option>
+                        <option th:each="defect : ${defects}" th:value="${defect.id}" th:text="${defect.defectName}">Defect</option>
+                    </select>
+                </div>
+
+                <div class="action-buttons">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <a th:href="@{/ncs}" class="btn btn-outline">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+
+<script>
+document.getElementById('searchOpBtn').addEventListener('click', function() {
+    const opNumber = document.getElementById('opNumber').value.trim();
+    if (!opNumber) {
+        alert('Please enter an OP number');
+        return;
+    }
+
+    fetch(`/api/op-search/${opNumber}`)
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('OP not found');
+            }
+            return response.json();
+        })
+        .then(op => {
+            document.getElementById('productReference').value = op.productReference || '';
+            document.getElementById('quantity').value = op.quantity || '';
+            document.getElementById('opIdHidden').value = op.id || '';
+            document.getElementById('projectMachineIdHidden').value = op.projectMachineId || '';
+        })
+        .catch(error => {
+            alert('OP not found: ' + opNumber);
+            console.error('Error:', error);
+        });
+});
+</script>
+
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OPs - CRIFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title">OPs</h1>
+        <a th:href="@{/ops/new}" class="btn btn-primary">New OP</a>
+    </div>
+
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>OP Number</th>
+                    <th>Route Sheet</th>
+                    <th>Product Reference</th>
+                    <th>Quantity</th>
+                    <th>Project/Machine</th>
+                    <th>Priority</th>
+                    <th>State</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${ops.isEmpty()}">
+                    <td colspan="8" class="empty-state">
+                        <p>No OPs found. Click "New OP" to create one.</p>
+                    </td>
+                </tr>
+                <tr th:each="op : ${ops}">
+                    <td th:text="${op.opNumber}"></td>
+                    <td th:text="${op.routeSheet}"></td>
+                    <td th:text="${op.productReference}"></td>
+                    <td th:text="${op.quantity}"></td>
+                    <td th:text="${op.projectMachine != null ? op.projectMachine.name : ''}"></td>
+                    <td th:text="${op.priority.displayName}"></td>
+                    <td th:text="${op.opState.displayName}"></td>
+                    <td>
+                        <div class="action-buttons">
+                            <a th:href="@{/ops/{id}/view(id=${op.id})}" class="btn btn-sm btn-terciary">View</a>
+                            <a th:href="@{/ops/{id}/edit(id=${op.id})}" class="btn btn-sm btn-secondary">Edit</a>
+                            <form th:action="@{/ops/{id}/delete(id=${op.id})}" method="post" style="display: inline;">
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div th:if="${ops.totalPages > 1}" class="pagination">
+            <a th:if="${ops.hasPrevious()}" th:href="@{/ops(page=${ops.number - 1})}">Previous</a>
+            <span th:text="${ops.number + 1} + ' of ' + ${ops.totalPages}"></span>
+            <a th:if="${ops.hasNext()}" th:href="@{/ops(page=${ops.number + 1})}">Next</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

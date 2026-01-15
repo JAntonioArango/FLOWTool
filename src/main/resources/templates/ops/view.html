@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View OP - CRIFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+    <div class="page-header">
+        <h1 class="page-title" th:text="'OP ' + ${op.opNumber}">OP Details</h1>
+        <a th:href="@{/ops}" class="btn btn-secondary">Back to List</a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h2 class="card-title">OP Details</h2>
+            <p><strong>Route Sheet:</strong> <span th:text="${op.routeSheet}"></span></p>
+            <p><strong>Product Reference:</strong> <span th:text="${op.productReference}"></span></p>
+            <p><strong>Quantity:</strong> <span th:text="${op.quantity}"></span></p>
+            <p><strong>Project/Machine:</strong> <span th:text="${op.projectMachine != null ? op.projectMachine.name : 'N/A'}"></span></p>
+            <p><strong>Priority:</strong> <span th:text="${op.priority}"></span></p>
+            <p><strong>State:</strong> <span class="badge badge-primary" th:text="${op.opState}"></span></p>
+        </div>
+    </div>
+
+    <div class="card mt-3">
+        <div class="card-body">
+            <h2 class="card-title">Activities</h2>
+            <p><strong>Total Time:</strong> <span th:text="${totalTime}"></span> minutes</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Employee</th>
+                        <th>Procedure</th>
+                        <th>Time</th>
+                        <th>Date</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${activities.empty}">
+                        <td colspan="4" class="empty-state">No activities found for this OP.</td>
+                    </tr>
+                    <tr th:each="activity : ${activities}">
+                        <td th:text="${activity.employee != null ? activity.employee.employeeName : 'N/A'}"></td>
+                        <td th:text="${activity.procedure != null ? activity.procedure.procedureName : 'N/A'}"></td>
+                        <td th:text="${activity.time}"></td>
+                        <td th:text="${#temporals.format(activity.createdAt, 'dd-MM-yyyy HH:mm')}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

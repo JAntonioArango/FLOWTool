@@ -1,0 +1,28 @@
+package com.roda.criflow.entities;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@DataJpaTest
+public class MachineTest {
+
+    @Autowired
+    private TestEntityManager entityManager;
+
+    @Test
+    public void testMachinePersistence() {
+        Machine machine = new Machine();
+        machine.setMachineName("Test Machine");
+
+        entityManager.persistAndFlush(machine);
+
+        Machine foundMachine = entityManager.find(Machine.class, machine.getId());
+
+        assertThat(foundMachine).isNotNull();
+        assertThat(foundMachine.getMachineName()).isEqualTo(machine.getMachineName());
+    }
+}

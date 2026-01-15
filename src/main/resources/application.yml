@@ -1,0 +1,76 @@
+spring:
+  config:
+    import: optional:file:.env[.properties]
+  application:
+    name: CRIFlow
+  security:
+    user:
+      name: user
+      password: password
+      roles: USER
+
+  docker:
+    compose:
+      enabled: false
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driverClassName: com.mysql.cj.jdbc.Driver
+
+    hikari:
+      initialization-fail-timeout: 0
+      connection-timeout: 30000
+
+  Jackson:
+    serialization:
+      fail-on-empty-beans: false
+      write-dates-as-timestamps: false
+    parser:
+      allow-unquoted-field-names: true
+    generator:
+      write-numbers-as-strings: false
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+    open-in-view: true
+    database-platform: org.hibernate.dialect.MySQLDialect
+    properties:
+      hibernate:
+        format_sql: true
+        enable_lazy_load_no_trans: true
+
+  logging:
+    level:
+      org:
+        hibernate:
+          SQL: INFO
+          type:
+            descriptor:
+              sql: TRACE
+
+  sql:
+    init:
+      mode: never
+
+  thymeleaf:
+    cache: false
+    prefix: classpath:/templates/
+    suffix: .html
+    mode: HTML
+    encoding: UTF-8
+
+  web:
+    resources:
+      static-locations: classpath:/static/
+      cache:
+        period: 0
+      chain:
+        cache: false
+        strategy:
+          content:
+            enabled: false
+          fixed:
+            enabled: false

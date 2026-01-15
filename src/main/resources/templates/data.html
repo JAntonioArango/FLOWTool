@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Management - CRIFlow</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}" />
+</head>
+<body>
+<!-- Navigation Bar -->
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<!-- Main Content -->
+<div class="container">
+    <h2 class="section-title">Data Management</h2>
+
+    <div class="dashboard-grid">
+        <!-- Import Section -->
+        <div class="dashboard-card">
+            <div class="dashboard-card-header">
+                <div class="dashboard-card-icon" style="background-color: rgba(59, 130, 246, 0.2); border: 1px solid rgba(59, 130, 246, 0.3); color: #3b82f6;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                    </svg>
+                </div>
+                <div class="dashboard-card-title">Import OPs</div>
+            </div>
+            <div class="dashboard-card-description">
+                Upload an Excel file to import Operations (OPs). The file must contain the following columns in this specific order: <b>opNumber, routeSheet, productReference, opQuantity, project/machine, priority, State</b>.
+            </div>
+            <form id="uploadForm" enctype="multipart/form-data">
+                <input type="file" id="fileInput" name="file" accept=".xlsx, .xls" style="margin-bottom: 1rem; width: 100%;">
+                <button type="button" onclick="uploadFile()" class="quick-action" style="width: 100%; text-align: center; border: none; cursor: pointer;">Upload</button>
+            </form>
+            <div id="uploadResult" style="margin-top: 1rem; font-size: 0.875rem;"></div>
+        </div>
+
+        <!-- Export Section -->
+        <div class="dashboard-card">
+            <div class="dashboard-card-header">
+                <div class="dashboard-card-icon" style="background-color: rgba(16, 185, 129, 0.2); border: 1px solid rgba(16, 185, 129, 0.3); color: #10b981;">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                </div>
+                <div class="dashboard-card-title">Export Backups</div>
+            </div>
+            <div class="dashboard-card-description">
+                Download CSV backups of system data.
+            </div>
+            <div class="dashboard-card-actions" style="flex-direction: column;">
+                <a href="/api/excel/export/ops-activities-ncs" class="quick-action" style="text-align: center;">Export OPs, Activities, NCs</a>
+                <a href="/api/excel/export/other-entities" class="quick-action" style="text-align: center;">Export Other Entities</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function uploadFile() {
+        const fileInput = document.getElementById('fileInput');
+        const file = fileInput.files[0];
+        if (!file) {
+            alert("Please select a file first.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const resultDiv = document.getElementById('uploadResult');
+        resultDiv.textContent = "Uploading...";
+        resultDiv.style.color = "var(--text-light)";
+
+        fetch('/api/excel/upload', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (response.ok) {
+                return response.text();
+            } else {
+                return response.text().then(text => { throw new Error(text) });
+            }
+        })
+        .then(data => {
+            resultDiv.textContent = data;
+            resultDiv.style.color = "#10b981"; // Success color
+            fileInput.value = ""; // Clear input
+        })
+        .catch(error => {
+            resultDiv.textContent = "Error: " + error.message;
+            resultDiv.style.color = "#ef4444"; // Error color
+        });
+    }
+
+    function toggleMobileMenu() {
+        const menu = document.getElementById('navbarMenu');
+        menu.classList.toggle('active');
+    }
+</script>
+
+<style>
+    .dashboard-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .dashboard-card {
+        background-color: #090f20;
+        border: 1px solid #1e293b;
+        border-radius: 0.5rem;
+        box-shadow: var(--shadow);
+        padding: 1.5rem;
+        transition: transform 0.2s, box-shadow 0.2s;
+        color: inherit;
+        display: block;
+    }
+
+    .dashboard-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+    }
+
+    .dashboard-card-header {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .dashboard-card-icon {
+        width: 48px;
+        height: 48px;
+        background-color: rgba(16, 185, 129, 0.2);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #10b981;
+    }
+
+    .dashboard-card-icon svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .dashboard-card-title {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-dark);
+    }
+
+    .dashboard-card-description {
+        color: var(--text-light);
+        font-size: 0.875rem;
+        margin-bottom: 1rem;
+    }
+
+    .dashboard-card-actions {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .quick-action {
+        padding: 0.5rem 1rem;
+        background-color: var(--bg-light);
+        border-radius: 0.25rem;
+        font-size: 0.875rem;
+        color: var(--primary-color);
+        text-decoration: none;
+        transition: all 0.2s;
+    }
+
+    .quick-action:hover {
+        background-color: var(--primary-color);
+        color: white;
+    }
+
+    .section-title {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1.5rem;
+        color: var(--text-dark);
+    }
+</style>
+</body>
+</html>
