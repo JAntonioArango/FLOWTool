@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WIP & Indicators</title>
+    <link rel="stylesheet" th:href="@{/css/styles.css}">
+</head>
+<body>
+
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
+
+<div class="container">
+
+    <div class="page-header">
+        <h1 class="page-title">WIP - Work in Progress</h1>
+    </div>
+
+    <!-- Search Form -->
+    <div class="card">
+        <div class="card-body">
+            <form th:action="@{/wip}" method="get">
+                <div class="form-row">
+
+                    <div class="form-group">
+                        <label for="searchType" class="form-label">Search by:</label>
+                        <select id="searchType" name="searchType" class="form-control">
+                            <option value="">-- Select Search Type --</option>
+                            <option value="opNumber" th:selected="${searchType == 'opNumber'}">OP Number</option>
+                            <option value="reference" th:selected="${searchType == 'reference'}">Reference</option>
+                            <option value="priority" th:selected="${searchType == 'priority'}">Priority</option>
+                            <option value="projectMachineId"
+                                    th:selected="${searchType == 'projectMachineId'}">
+                                Project/Machine
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="searchValue" class="form-label">Search Value:</label>
+
+                        <input type="text"
+                               id="searchValue"
+                               name="searchValue"
+                               th:value="${searchValue}"
+                               class="form-control"
+                               placeholder="Enter search value">
+
+                        <select id="projectSelect"
+                                name="searchValue"
+                                class="form-control"
+                                style="display: none;">
+                            <option value="">-- Select Project/Machine --</option>
+                            <option th:each="pm : ${projectMachines}"
+                                    th:value="${pm.id}"
+                                    th:text="${pm.name}"
+                                    th:selected="${searchValue != null and searchValue == pm.id.toString()}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">Search</button>
+                        <a th:href="@{/wip}" class="btn btn-outline">Clear</a>
+                    </div>
+
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+        <div class="table-container">
+            <table>
+                <thead>
+                <tr>
+                    <th>OP Number</th>
+                    <th>Reference</th>
+                    <th>Quantity</th>
+                    <th>Project/Machine</th>
+                    <th>Priority</th>
+                    <th>State</th>
+                    <th>Created</th>
+                    <th>Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+
+                <tr th:if="${opsPage.isEmpty()}">
+                    <td colspan="8" class="empty-state">
+                        <p>No OPs found.</p>
+                    </td>
+                </tr>
+
+                <tr th:each="op : ${opsPage.content}">
+                    <td th:text="${op.opNumber}">OP001</td>
+                    <td th:text="${op.productReference}">REF001</td>
+                    <td th:text="${op.quantity}">100</td>
+                    <td th:text="${op.projectMachine != null ? op.projectMachine.name : 'N/A'}">
+                        Project/Machine
+                    </td>
+                    <td th:text="${op.priority}">A</td>
+                    <td>
+                            <span class="badge badge-primary"
+                                  th:text="${op.opState}">
+                                IN_PROGRESS
+                            </span>
+                    </td>
+                    <td th:text="${#temporals.format(op.createdAt, 'yyyy-MM-dd')}">
+                        2024-01-01
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            <a th:href="@{/ops/{id}/view(id=${op.id})}"
+                               class="btn btn-sm btn-terciary">
+                                View
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="pagination" th:if="${opsPage.totalPages > 1}">
+
+        <a th:href="@{/wip(page=0, searchType=${searchType}, searchValue=${searchValue})}"
+           th:class="${opsPage.first} ? 'disabled' : ''"
+           class="btn btn-outline">
+            First
+        </a>
+
+        <a th:href="@{/wip(page=${opsPage.number - 1}, searchType=${searchType}, searchValue=${searchValue})}"
+           th:class="${opsPage.first} ? 'disabled' : ''"
+           class="btn btn-outline">
+            Previous
+        </a>
+
+        <span class="pagination-info">
+            Page <span th:text="${opsPage.number + 1}">1</span>
+            of <span th:text="${opsPage.totalPages}">1</span>
+        </span>
+
+        <a th:href="@{/wip(page=${opsPage.number + 1}, searchType=${searchType}, searchValue=${searchValue})}"
+           th:class="${opsPage.last} ? 'disabled' : ''"
+           class="btn btn-outline">
+            Next
+        </a>
+
+        <a th:href="@{/wip(page=${opsPage.totalPages - 1}, searchType=${searchType}, searchValue=${searchValue})}"
+           th:class="${opsPage.last} ? 'disabled' : ''"
+           class="btn btn-outline">
+            Last
+        </a>
+
+    </div>
+
+</div>
+
+<script>
+    document.getElementById('searchType').addEventListener('change', function () {
+        const searchInput = document.getElementById('searchValue');
+        const projectSelect = document.getElementById('projectSelect');
+
+        if (this.value === 'projectMachineId') {
+            searchInput.style.display = 'none';
+            projectSelect.style.display = 'block';
+            projectSelect.name = 'searchValue';
+            searchInput.name = '';
+        } else {
+            searchInput.style.display = 'block';
+            projectSelect.style.display = 'none';
+            searchInput.name = 'searchValue';
+            projectSelect.name = '';
+
+            switch (this.value) {
+                case 'opNumber':
+                    searchInput.placeholder = 'Enter OP number';
+                    break;
+                case 'reference':
+                    searchInput.placeholder = 'Enter product reference';
+                    break;
+                case 'priority':
+                    searchInput.placeholder = 'Enter priority (S, A, B, C)';
+                    break;
+                default:
+                    searchInput.placeholder = 'Enter search value';
+            }
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const searchType = document.getElementById('searchType').value;
+        if (searchType === 'projectMachineId') {
+            document.getElementById('searchValue').style.display = 'none';
+            document.getElementById('projectSelect').style.display = 'block';
+        }
+    });
+</script>
+
+</body>
+</html>
