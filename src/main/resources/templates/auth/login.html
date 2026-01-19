@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - CRIFlow</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 
 <div class="container">
@@ -17,14 +17,11 @@
 
     <div class="card" style="max-width: 400px; margin: 0 auto;">
         <div class="card-body">
-
             <form th:action="@{/login}" method="post" class="login-form">
-
                 <!-- Check for login error -->
                 <div th:if="${param.error}" class="alert alert-danger" style="color: red; margin-bottom: 15px;">
                     Invalid username or password.
                 </div>
-
                 <!-- Check for logout -->
                 <div th:if="${param.logout}" class="alert alert-info" style="color: green; margin-bottom: 15px;">
                     You have been logged out.
@@ -44,12 +41,9 @@
                     <button type="submit" class="btn-auth btn-login">Login</button>
                     <a th:href="@{/}" class="btn btn-outline">Cancel</a>
                 </div>
-
             </form>
-
         </div>
     </div>
 </div>
-
 </body>
 </html>

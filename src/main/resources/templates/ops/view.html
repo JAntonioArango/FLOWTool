@@ -38,17 +38,19 @@
                         <th>Employee</th>
                         <th>Procedure</th>
                         <th>Time</th>
+                        <th>Real Quantity</th>
                         <th>Date</th>
                     </tr>
                     </thead>
                     <tbody>
                     <tr th:if="${activities.empty}">
-                        <td colspan="4" class="empty-state">No activities found for this OP.</td>
+                        <td colspan="5" class="empty-state">No activities found for this OP.</td>
                     </tr>
                     <tr th:each="activity : ${activities}">
                         <td th:text="${activity.employee != null ? activity.employee.employeeName : 'N/A'}"></td>
                         <td th:text="${activity.procedure != null ? activity.procedure.procedureName : 'N/A'}"></td>
                         <td th:text="${activity.time}"></td>
+                        <td th:text="${activity.realQuantity}"></td>
                         <td th:text="${#temporals.format(activity.createdAt, 'dd-MM-yyyy HH:mm')}"></td>
                     </tr>
                     </tbody>

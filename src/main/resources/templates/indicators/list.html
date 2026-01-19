@@ -7,11 +7,9 @@
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
 
 <div class="container">
-
     <div class="page-header">
         <h1 class="page-title">Indicators per Employee</h1>
     </div>
@@ -19,9 +17,7 @@
     <div class="card">
         <div class="card-body">
             <form th:action="@{/indicators}" method="get">
-
                 <div class="form-row">
-
                     <div class="form-group">
                         <label for="employeeId" class="form-label">Employee:</label>
                         <select id="employeeId" name="employeeId" class="form-control">
@@ -33,29 +29,17 @@
                             </option>
                         </select>
                     </div>
-
                     <div class="form-group">
                         <label for="startDate" class="form-label">Start Date:</label>
-                        <input type="date"
-                               id="startDate"
-                               name="startDate"
-                               class="form-control"
-                               th:value="${startDate}">
+                        <input type="date" id="startDate" name="startDate" class="form-control" th:value="${startDate}">
                     </div>
-
                     <div class="form-group">
                         <label for="endDate" class="form-label">End Date:</label>
-                        <input type="date"
-                               id="endDate"
-                               name="endDate"
-                               class="form-control"
-                               th:value="${endDate}">
+                        <input type="date" id="endDate" name="endDate" class="form-control" th:value="${endDate}">
                     </div>
-
                     <div class="form-group">
                         <button type="submit" class="btn btn-primary">Filter</button>
                     </div>
-
                 </div>
             </form>
         </div>
@@ -65,7 +49,6 @@
         <div class="card-header">
             <h2 class="card-title">Efficiency Data</h2>
         </div>
-
         <div class="table-container">
             <table>
                 <thead>
@@ -77,26 +60,21 @@
                 </tr>
                 </thead>
                 <tbody>
-
-                <tr th:if="${efficiencyData.isEmpty()}">
+                <tr th:if="${#lists.isEmpty(efficiencyData)}">
                     <td colspan="4" class="empty-state">
                         <p>No data available for the selected filters.</p>
                     </td>
                 </tr>
-
                 <tr th:each="data : ${efficiencyData}">
                     <td th:text="${data.employeeName}"></td>
                     <td th:text="${#numbers.formatDecimal(data.totalHours, 1, 2)}"></td>
                     <td th:text="${#numbers.formatDecimal(data.productiveHours, 1, 2)}"></td>
                     <td th:text="${#numbers.formatDecimal(data.efficiency, 1, 2) + '%'}"></td>
                 </tr>
-
                 </tbody>
             </table>
         </div>
     </div>
-
 </div>
-
 </body>
 </html>
