@@ -20,16 +20,6 @@
                 <input type="hidden" th:field="*{id}" />
 
                 <div class="form-group">
-                    <label class="form-label" for="userId">User:</label>
-                    <select class="form-control" id="userId" th:field="*{id}" required>
-                        <option value="">Select User</option>
-                        <option th:each="user : ${users}"
-                                th:value="${user.id}"
-                                th:text="${user.username}">User</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
                     <label class="form-label" for="employeeName">Employee Name:</label>
                     <input type="text" class="form-control" id="employeeName" th:field="*{employeeName}" required />
                 </div>
