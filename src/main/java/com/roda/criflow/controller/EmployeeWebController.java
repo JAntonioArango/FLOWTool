@@ -2,7 +2,6 @@ package com.roda.criflow.controller;
 
 import com.roda.criflow.entities.Employee;
 import com.roda.criflow.services.EmployeeService;
-import com.roda.criflow.services.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -16,7 +15,6 @@ import org.springframework.web.bind.annotation.*;
 public class EmployeeWebController {
 
     private final EmployeeService employeeService;
-    private final UserService userService;
 
     @GetMapping
     public String getAllEmployees(Model model, @RequestParam(defaultValue = "0") int page) {
@@ -54,9 +52,5 @@ public class EmployeeWebController {
     public String deleteEmployee(@PathVariable Long id) {
         employeeService.deleteEmployee(id);
         return "redirect:/employees";
-    }
-
-    private void addDropdownData(Model model) {
-        model.addAttribute("users", userService.getAllUsers());
     }
 }
