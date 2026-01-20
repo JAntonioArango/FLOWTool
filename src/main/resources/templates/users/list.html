@@ -38,7 +38,7 @@
                     <td th:text="${user.username}">UserName</td>
                     <td th:text="${user.role}">Role</td>
                     <td>
-                        <div class="action-buttons">
+                        <div class="action-buttons" style="justify-content: center;">
                             <a th:href="@{/users/{id}/edit(id=${user.id})}" class="btn btn-secondary btn-sm">Edit</a>
                             <form th:action="@{/users/{id}/delete(id=${user.id})}" method="post" style="display:inline;">
                                 <button type="submit" class="btn btn-danger btn-sm"

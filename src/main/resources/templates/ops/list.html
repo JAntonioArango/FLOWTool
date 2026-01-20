@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>OPs - CRIFlow</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
@@ -45,7 +46,7 @@
                     <td th:text="${op.priority.displayName}"></td>
                     <td th:text="${op.opState.displayName}"></td>
                     <td>
-                        <div class="action-buttons">
+                        <div class="action-buttons" style="justify-content: center;">
                             <a th:href="@{/ops/{id}/view(id=${op.id})}" class="btn btn-sm btn-terciary">View</a>
                             <a th:href="@{/ops/{id}/edit(id=${op.id})}" class="btn btn-sm btn-secondary">Edit</a>
                             <form th:action="@{/ops/{id}/delete(id=${op.id})}" method="post" style="display: inline;">

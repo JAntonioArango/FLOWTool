@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Daily Reports</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
@@ -35,7 +36,7 @@
                     <td th:text="${report.employeeId}"></td>
                     <td th:text="${#numbers.formatDecimal(report.hoursWorked, 1, 2)}"></td>
                     <td>
-                        <div class="action-buttons">
+                        <div class="action-buttons" style="justify-content: center;">
                             <form th:action="@{/daily-reports/{id}/delete(id=${report.id})}" method="post" style="display: inline;">
                                 <button type="submit" class="btn btn-sm btn-red" onclick="return confirm('Are you sure?')">Delete</button>
                             </form>

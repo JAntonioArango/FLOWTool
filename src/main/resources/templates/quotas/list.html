@@ -48,7 +48,7 @@
                     <td th:text="${#temporals.format(quota.createdAt, 'yyyy/MM/dd')}">Date</td>
                     <td th:text="${#temporals.format(quota.updatedAt, 'yyyy/MM/dd')}">Date</td>
                     <td>
-                        <div class="action-buttons">
+                        <div class="action-buttons" style="justify-content: center;">
                             <a th:href="@{/quotas/{id}/edit(id=${quota.id})}" class="btn btn-sm btn-secondary">Edit</a>
                             <form th:action="@{/quotas/{id}/delete(id=${quota.id})}" method="post" style="display: inline;">
                                 <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>

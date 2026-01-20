@@ -103,6 +103,7 @@ body::after {
     right: 0;
     z-index: 1000;
     overflow: hidden;
+    width: 100%;
 }
 
 .navbar::before {
@@ -132,7 +133,43 @@ body::after {
     padding: 0 2rem;
     display: flex;
     align-items: center;
+    justify-content: space-between;
     gap: 2rem;
+}
+
+.navbar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: auto;
+}
+
+.navbar-content {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    justify-content: space-between;
+}
+
+.navbar-toggle {
+    display: none;
+    flex-direction: column;
+    justify-content: space-between;
+    width: 30px;
+    height: 21px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    z-index: 1001;
+}
+
+.navbar-toggle .bar {
+    width: 100%;
+    height: 3px;
+    background-color: var(--text-primary);
+    border-radius: 3px;
+    transition: all 0.3s ease;
 }
 
 .navbar-brand {
@@ -155,18 +192,6 @@ body::after {
     flex-wrap: wrap;
     flex: 1;
     justify-content: center;
-}
-
-@media (max-width: 768px) {
-    .navbar-menu {
-        gap: 1rem;
-    }
-}
-
-@media (max-width: 480px) {
-    .navbar-menu {
-        gap: 0.5rem;
-    }
 }
 
 .navbar-auth {
@@ -873,20 +898,52 @@ select.form-control {
     }
 
     .navbar-container {
+        padding: 0 1rem;
+        flex-wrap: wrap;
+    }
+
+    .navbar-header {
+        width: 100%;
+    }
+
+    .navbar-toggle {
+        display: flex;
+    }
+
+    .navbar-content {
+        display: none;
+        width: 100%;
         flex-direction: column;
         align-items: flex-start;
-        padding: 0 1rem;
+        padding-bottom: 1rem;
+    }
+
+    .navbar-content.active {
+        display: flex;
     }
 
     .navbar-menu {
         width: 100%;
         flex-direction: column;
         gap: 0;
+        margin-bottom: 1rem;
     }
 
     .navbar-link {
         width: 100%;
         padding: 0.75rem 1rem;
+    }
+
+    .navbar-auth {
+        margin-left: 0;
+        width: 100%;
+        padding: 0 1rem;
+    }
+
+    .navbar-auth .btn-auth {
+        width: 100%;
+        display: block;
+        text-align: center;
     }
 
     .page-header {

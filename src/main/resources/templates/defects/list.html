@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Defects</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
@@ -33,7 +34,7 @@
                         <td th:text="${defect.defectName}">Defect Name</td>
                         <td th:text="${defect.defectDescription}">Description</td>
                         <td>
-                            <div class="action-buttons">
+                            <div class="action-buttons" style="justify-content: center;">
                                 <a th:href="@{/defects/{id}/edit(id=${defect.id})}" class="btn btn-sm btn-secondary">Edit</a>
                                 <form th:action="@{/defects/{id}/delete(id=${defect.id})}" method="post" style="display: inline;">
                                     <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">Delete</button>

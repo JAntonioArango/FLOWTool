@@ -50,7 +50,7 @@
                         <span th:each="defect : ${defects}" th:if="${defect.id == nc.defectId}" th:text="${defect.defectName}">Defect</span>
                     </td>
                     <td>
-                        <div class="action-buttons">
+                        <div class="action-buttons" style="justify-content: center;">
                             <a th:href="@{/ncs/{id}/edit(id=${nc.id})}" class="btn btn-secondary btn-sm">Edit</a>
                             <form th:action="@{/ncs/{id}/delete(id=${nc.id})}" method="post" style="display: inline;">
                                 <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this NC?')">Delete</button>

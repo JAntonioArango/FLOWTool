@@ -2,25 +2,35 @@
 <div th:fragment="navbar">
     <nav class="navbar">
         <div class="navbar-container">
-            <a th:href="@{/}" class="btn-auth btn-brand">
-                <span>CRIFlow</span>
-            </a>
-            <ul class="navbar-menu" id="navbarMenu">
-                <li class="navbar-item"><a th:href="@{/wip}" class="navbar-link">WIP</a></li>
-                <li class="navbar-item"><a th:href="@{/indicators}" class="navbar-link">Indicators</a></li>
-                <li class="navbar-item"><a th:href="@{/daily-reports}" class="navbar-link">Daily Reports</a></li>
-                <li class="navbar-item"><a th:href="@{/activities}" class="navbar-link">Activities</a></li>
-                <li class="navbar-item"><a th:href="@{/ops}" class="navbar-link">OPs</a></li>
-                <li class="navbar-item"><a th:href="@{/ncs}" class="navbar-link">NCs</a></li>
-            </ul>
-            <div class="navbar-auth" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
-                <div sec:authorize="isAuthenticated()">
-                    <form th:action="@{/logout}" method="post" style="display: inline;">
-                        <button type="submit" class="btn-auth btn-login">Logout</button>
-                    </form>
-                </div>
-                <div sec:authorize="!isAuthenticated()">
-                    <a th:href="@{/login}" class="btn-auth btn-login">Login</a>
+            <div class="navbar-header">
+                <a th:href="@{/}" class="btn-auth btn-brand">
+                    <span>CRIFlow</span>
+                </a>
+                <button class="navbar-toggle" id="navbarToggle" aria-label="Toggle navigation">
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                    <span class="bar"></span>
+                </button>
+            </div>
+
+            <div class="navbar-content" id="navbarContent">
+                <ul class="navbar-menu" id="navbarMenu">
+                    <li class="navbar-item"><a th:href="@{/wip}" class="navbar-link">WIP</a></li>
+                    <li class="navbar-item"><a th:href="@{/indicators}" class="navbar-link">Indicators</a></li>
+                    <li class="navbar-item"><a th:href="@{/daily-reports}" class="navbar-link">Daily Reports</a></li>
+                    <li class="navbar-item"><a th:href="@{/activities}" class="navbar-link">Activities</a></li>
+                    <li class="navbar-item"><a th:href="@{/ops}" class="navbar-link">OPs</a></li>
+                    <li class="navbar-item"><a th:href="@{/ncs}" class="navbar-link">NCs</a></li>
+                </ul>
+                <div class="navbar-auth" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+                    <div sec:authorize="isAuthenticated()">
+                        <form th:action="@{/logout}" method="post" style="display: inline;">
+                            <button type="submit" class="btn-auth btn-login">Logout</button>
+                        </form>
+                    </div>
+                    <div sec:authorize="!isAuthenticated()">
+                        <a th:href="@{/login}" class="btn-auth btn-login">Login</a>
+                    </div>
                 </div>
             </div>
         </div>
@@ -75,6 +85,16 @@
 
                 // Initialize UI
                 applyThemeUI(localStorage.getItem('theme'));
+
+                // Navbar toggle logic
+                const navbarToggle = document.getElementById('navbarToggle');
+                const navbarContent = document.getElementById('navbarContent');
+
+                if (navbarToggle && navbarContent) {
+                    navbarToggle.addEventListener('click', function() {
+                        navbarContent.classList.toggle('active');
+                    });
+                }
             });
         })();
     </script>

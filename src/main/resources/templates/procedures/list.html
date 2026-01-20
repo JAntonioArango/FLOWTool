@@ -2,6 +2,7 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <title>Procedures</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
@@ -33,6 +34,7 @@
                         <td th:text="${procedure.procedureName}">Procedure Name</td>
                         <td th:text="${procedure.area.areaName}">Area Name</td>
                         <td>
+
                             <div class="action-buttons" style="justify-content: center;">
                                 <a th:href="@{/procedures/{id}/edit(id=${procedure.id})}" class="btn btn-sm btn-secondary">Edit</a>
                                 <form th:action="@{/procedures/{id}/delete(id=${procedure.id})}" method="post" style="display: inline;">

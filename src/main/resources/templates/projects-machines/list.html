@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Projects/Machines - CRIFlow</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
@@ -35,7 +36,7 @@
                     <td th:text="${pm.procedure != null ? pm.procedure.procedureName : 'N/A'}">Procedure</td>
                     <td th:text="${pm.name}">Project/Machine Name</td>
                     <td>
-                        <div class="action-buttons">
+                        <div class="action-buttons" style="justify-content: center;">
                             <a th:href="@{/projects-machines/{id}/edit(id=${pm.id})}" class="btn btn-secondary btn-sm">Edit</a>
                             <form th:action="@{/projects-machines/{id}/delete(id=${pm.id})}" method="post" style="display: inline;">
                                 <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this project/machine?')">Delete</button>
