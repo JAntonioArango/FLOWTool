@@ -33,7 +33,6 @@
                     </tr>
                     <tr th:each="employee : ${employees}">
                         <td th:text="${employee.employeeName}">John Doe</td>
-                        <td th:text="${employee.user != null ? employee.user.username : 'N/A'}">Username</td>
                         <td>
                             <span th:if="${employee.active}" class="badge badge-success">Active</span>
                             <span th:unless="${employee.active}" class="badge badge-danger">Inactive</span>
