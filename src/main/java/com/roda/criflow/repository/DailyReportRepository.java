@@ -2,6 +2,9 @@ package com.roda.criflow.repository;
 
 import com.roda.criflow.dto.EfficiencyData;
 import com.roda.criflow.entities.DailyReport;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -13,6 +16,10 @@ import java.util.Optional;
 
 @Repository
 public interface DailyReportRepository extends JpaRepository<DailyReport, Integer> {
+
+    @Override
+    @EntityGraph(attributePaths = {"employee"})
+    Page<DailyReport> findAll(Pageable pageable);
 
     Optional<DailyReport> findByEmployeeIdAndDate(Long employeeId, LocalDate date);
 

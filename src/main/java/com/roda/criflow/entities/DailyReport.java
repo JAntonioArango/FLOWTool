@@ -22,7 +22,30 @@ public class DailyReport {
     @Column(name = "employee_id")
     private Long employeeId;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "employee_id", insertable = false, updatable = false)
+    private Employee employee;
+
     private LocalDate date;
 
     private Double hoursWorked;
+
+    @Transient
+    private Double minutesWorked;
+
+    public Double getMinutesWorked() {
+        if (this.hoursWorked != null) {
+            return this.hoursWorked * 60;
+        }
+        return this.minutesWorked;
+    }
+
+    public void setMinutesWorked(Double minutesWorked) {
+        this.minutesWorked = minutesWorked;
+        if (minutesWorked != null) {
+            this.hoursWorked = minutesWorked / 60.0;
+        } else {
+            this.hoursWorked = null;
+        }
+    }
 }

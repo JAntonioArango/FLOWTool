@@ -11,6 +11,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.util.Optional;
 
 @Service
@@ -53,5 +54,9 @@ public class DailyReportService {
     public DailyReport findDailyReportById(Integer id) {
         return dailyReportRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("DailyReport not found with id: " + id));
+    }
+
+    public Optional<DailyReport> findByEmployeeIdAndDate(Long employeeId, LocalDate date) {
+        return dailyReportRepository.findByEmployeeIdAndDate(employeeId, date);
     }
 }

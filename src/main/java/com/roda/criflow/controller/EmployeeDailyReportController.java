@@ -14,6 +14,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @Controller
 @RequestMapping("/daily-reports")
 @RequiredArgsConstructor
@@ -40,14 +42,29 @@ public class EmployeeDailyReportController {
         return "daily-reports/form";
     }
 
+    @GetMapping("/{id}/edit")
+    public String showEditForm(@PathVariable("id") Integer id, Model model) {
+        DailyReport dailyReport = dailyReportService.findDailyReportById(id);
+        DailyReportWrapper wrapper = new DailyReportWrapper();
+        wrapper.setDailyReport(dailyReport);
+        
+        List<Activity> activities = activityService.findByEmployeeIdAndActivityDate(dailyReport.getEmployeeId(), dailyReport.getDate());
+        wrapper.setActivities(activities);
+
+        model.addAttribute("dailyReportWrapper", wrapper);
+        model.addAttribute("employees", employeeRepository.findAll());
+        model.addAttribute("procedures", procedureRepository.findAll());
+        return "daily-reports/form";
+    }
+
     @PostMapping("/save")
     public String saveDailyReport(@ModelAttribute DailyReportWrapper dailyReportWrapper) {
         DailyReport dailyReport = dailyReportWrapper.getDailyReport();
         
         if (dailyReport.getId() == null) {
-            dailyReportService.createDailyReport(dailyReport);
+            dailyReport = dailyReportService.createDailyReport(dailyReport);
         } else {
-            dailyReportService.updateDailyReport(dailyReport.getId(), dailyReport);
+            dailyReport = dailyReportService.updateDailyReport(dailyReport.getId(), dailyReport);
         }
 
         if (dailyReportWrapper.getActivities() != null) {
@@ -56,7 +73,11 @@ public class EmployeeDailyReportController {
                 if (activity.getTime() != null) {
                     activity.setEmployee(employee);
                     activity.setActivityDate(dailyReport.getDate());
-                    activityService.createActivity(activity);
+                    if (activity.getId() != null) {
+                        activityService.updateActivity(activity);
+                    } else {
+                        activityService.createActivity(activity);
+                    }
                 }
             }
         }

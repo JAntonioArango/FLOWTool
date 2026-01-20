@@ -20,7 +20,7 @@
         <div class="card-body">
             <h2 class="card-title">Report Details</h2>
             <p><strong>Date:</strong> <span th:text="${#temporals.format(dailyReport.date, 'dd-MM-yyyy')}"></span></p>
-            <p><strong>Employee ID:</strong> <span th:text="${dailyReport.employeeId}"></span></p>
+            <p><strong>Employee Name:</strong> <span th:text="${dailyReport.employee != null ? dailyReport.employee.employeeName : dailyReport.employeeId}"></span></p>
             <p><strong>Hours Worked:</strong> <span th:text="${dailyReport.hoursWorked}"></span></p>
         </div>
     </div>
