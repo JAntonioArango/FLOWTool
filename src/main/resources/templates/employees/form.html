@@ -10,7 +10,7 @@
 
 <div class="container">
     <div class="page-header">
-        <h1 class="page-title" th:text="${employee.id != null} ? 'Edit Employee' : 'New Employee'">Employee Form</h1>
+        <h1 class="page-title" th:text="${employee.id != null ? 'Edit Employee' : 'New Employee'}">Employee Form</h1>
         <a th:href="@{/employees}" class="btn btn-outline">← Back to List</a>
     </div>
 
@@ -27,8 +27,8 @@
                 <div class="form-group">
                     <label class="form-label" for="active">Active:</label>
                     <select class="form-control" id="active" th:field="*{active}" required>
-                        <option value="true">Active</option>
-                        <option value="false">Inactive</option>
+                        <option th:value="${true}">Active</option>
+                        <option th:value="${false}">Inactive</option>
                     </select>
                 </div>
 
