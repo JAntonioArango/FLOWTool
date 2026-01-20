@@ -38,7 +38,6 @@ public class EmployeeService {
     @CacheEvict(value = "employees", allEntries = true)
     public Employee updateEmployee(Long id, Employee employee) {
         Employee existingEmployee = findEmployeeById(id);
-        existingEmployee.setUser(employee.getUser());
         existingEmployee.setEmployeeName(employee.getEmployeeName());
         existingEmployee.setActive(employee.getActive());
         return employeeRepository.save(existingEmployee);
