@@ -29,7 +29,6 @@ public class EfficiencyTest {
         entityManager.persist(user);
 
         employee = new Employee();
-        employee.setUser(user);
         employee.setEmployeeName("Test Employee");
         employee.setActive(true);
         entityManager.persist(employee);

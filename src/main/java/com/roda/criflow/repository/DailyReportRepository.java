@@ -38,4 +38,7 @@ public interface DailyReportRepository extends JpaRepository<DailyReport, Intege
     List<EfficiencyData> findEfficiencyData(@Param("employeeIds") List<Long> employeeIds,
                                             @Param("startDate") LocalDate startDate,
                                             @Param("endDate") LocalDate endDate);
+
+    @Query("SELECT SUM(dr.hoursWorked) FROM DailyReport dr WHERE dr.date BETWEEN :startDate AND :endDate")
+    Double sumHoursWorkedByDateRange(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate);
 }

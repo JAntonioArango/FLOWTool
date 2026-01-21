@@ -47,7 +47,7 @@ public class EmployeeDailyReportController {
         DailyReport dailyReport = dailyReportService.findDailyReportById(id);
         DailyReportWrapper wrapper = new DailyReportWrapper();
         wrapper.setDailyReport(dailyReport);
-        
+
         List<Activity> activities = activityService.findByEmployeeIdAndActivityDate(dailyReport.getEmployeeId(), dailyReport.getDate());
         wrapper.setActivities(activities);
 
@@ -62,9 +62,9 @@ public class EmployeeDailyReportController {
         DailyReport dailyReport = dailyReportWrapper.getDailyReport();
         
         if (dailyReport.getId() == null) {
-            dailyReport = dailyReportService.createDailyReport(dailyReport);
+            dailyReportService.createDailyReport(dailyReport);
         } else {
-            dailyReport = dailyReportService.updateDailyReport(dailyReport.getId(), dailyReport);
+            dailyReportService.updateDailyReport(dailyReport.getId(), dailyReport);
         }
 
         if (dailyReportWrapper.getActivities() != null) {
@@ -73,11 +73,7 @@ public class EmployeeDailyReportController {
                 if (activity.getTime() != null) {
                     activity.setEmployee(employee);
                     activity.setActivityDate(dailyReport.getDate());
-                    if (activity.getId() != null) {
-                        activityService.updateActivity(activity);
-                    } else {
-                        activityService.createActivity(activity);
-                    }
+                    activityService.createActivity(activity);
                 }
             }
         }

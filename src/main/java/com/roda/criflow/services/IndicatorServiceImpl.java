@@ -18,4 +18,9 @@ public class IndicatorServiceImpl implements IndicatorService {
     public List<EfficiencyData> getEfficiencyData(List<Long> employeeIds, Long areaId, LocalDate startDate, LocalDate endDate) {
         return dailyReportRepository.findEfficiencyData(employeeIds, startDate, endDate);
     }
+
+    @Override
+    public Double getTotalHoursWorked(LocalDate startDate, LocalDate endDate) {
+        return dailyReportRepository.sumHoursWorkedByDateRange(startDate, endDate);
+    }
 }
