@@ -25,19 +25,31 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
 
     @Query("SELECT new com.roda.criflow.dto.EfficiencyData(" +
             "e.employeeName, " +
-            "COALESCE(SUM(a.time), 0) / 60.0, " +
-            "COALESCE(SUM(a.realQuantity * q.secondsPerUnit), 0) / 3600.0, " +
-            "CASE WHEN COALESCE(SUM(a.time), 0) > 0 THEN (COALESCE(SUM(a.realQuantity * q.secondsPerUnit), 0) / COALESCE(SUM(a.time), 0)) * 100 ELSE 0.0 END) " +
+            "COALESCE(SUM(dr.hoursWorked), 0.0), " + // Total worked hours from DailyReport
+            "COALESCE(SUM(a.productiveMinutes) / 60.0, 0.0), " + // Productive hours from productiveMinutes field
+            "CASE WHEN SUM(dr.hoursWorked) > 0 THEN (((SUM(a.productiveMinutes))/ 60.0 ) / SUM(dr.hoursWorked) * 100.0) ELSE 0.0 END) " + // Efficiency %
             "FROM Activity a " +
             "JOIN a.employee e " +
-            "JOIN a.procedure p " +
-            "LEFT JOIN Quota q ON q.procedureId = p.id AND q.projectMachine.id = a.projectMachine.id " +
-            "WHERE (:employeeId IS NULL OR e.id = :employeeId) " +
-            "AND (:areaId IS NULL OR p.area.id = :areaId) " +
-            "AND (a.activityDate BETWEEN :startDate AND :endDate) " +
-            "GROUP BY e.employeeName")
+            "JOIN DailyReport dr ON dr.employee.id = e.id AND dr.date = a.activityDate " +
+            "WHERE a.activityDate BETWEEN :startDate AND :endDate " +
+            "AND (:employeeId IS NULL OR e.id = :employeeId) " +
+            "GROUP BY e.id, e.employeeName")
     List<EfficiencyData> findEfficiencyData(@Param("employeeId") Long employeeId,
-                                            @Param("areaId") Long areaId,
                                             @Param("startDate") LocalDate startDate,
                                             @Param("endDate") LocalDate endDate);
+
+    @Query("SELECT new com.roda.criflow.dto.EfficiencyData(" +
+            "e.employeeName, " +
+            "COALESCE(SUM(dr.hoursWorked), 0.0), " + // Total worked hours from DailyReport
+            "COALESCE(SUM(a.productiveMinutes) / 60.0, 0.0), " + // Productive hours from productiveMinutes field
+            "CASE WHEN SUM(dr.hoursWorked) > 0 THEN (((SUM(a.productiveMinutes)) / 60.0 )  / 60.0 / SUM(dr.hoursWorked) * 100.0) ELSE 0.0 END) " + // Efficiency %
+            "FROM Activity a " +
+            "JOIN a.employee e " +
+            "JOIN DailyReport dr ON dr.employee.id = e.id AND dr.date = a.activityDate " +
+            "WHERE a.activityDate BETWEEN :startDate AND :endDate " +
+            "AND e.id IN :employeeIds " +
+            "GROUP BY e.id, e.employeeName")
+    List<EfficiencyData> findEfficiencyDataByEmployees(@Param("employeeIds") List<Long> employeeIds,
+                                                       @Param("startDate") LocalDate startDate,
+                                                       @Param("endDate") LocalDate endDate);
 }

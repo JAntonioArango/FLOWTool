@@ -4,52 +4,55 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Indicators - CRIFlow</title>
+    <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
 <body>
-<div th:replace="~{fragments/navbar :: navbar}"></div>
+<nav th:replace="~{fragments/navbar :: navbar}"></nav>
 
 <div class="container">
-    <h1>Performance Indicators</h1>
-
-    <div class="filters-card">
-        <h2>Filters</h2>
-        <form id="filterForm" th:action="@{/indicators}" method="get">
-            <div class="form-group">
-                <label for="employeeSelect">Employees:</label>
-                <select id="employeeSelect" name="employeeIds" multiple>
-                    <!-- Removed "All Employees" option to avoid binding issues; empty selection means all -->
-                    <option th:each="employee : ${employees}"
-                            th:value="${employee.id}"
-                            th:text="${employee.employeeName}"
-                            th:selected="${selectedEmployeeIds != null and #lists.contains(selectedEmployeeIds, employee.id)}"></option>
-                </select>
-                <small>Hold Ctrl/Cmd to select multiple. Leave empty for all employees.</small>
-            </div>
-
-            <div class="form-row">
-                <div class="form-group">
-                    <label for="startDate">Start Date:</label>
-                    <input type="date" id="startDate" name="startDate" th:value="${startDate}" required>
-                </div>
-
-                <div class="form-group">
-                    <label for="endDate">End Date:</label>
-                    <input type="date" id="endDate" name="endDate" th:value="${endDate}" required>
-                </div>
-            </div>
-
-            <button type="submit" class="btn btn-primary">Apply Filters</button>
-        </form>
+    <div class="page-header">
+        <h1 class="page-title">Performance Indicators</h1>
     </div>
 
-    <div id="resultsContainer">
-        <div th:if="${efficiencyData == null or efficiencyData.isEmpty()}" class="alert alert-info">
-            No results found for the selected filters. Please try different criteria.
+    <!-- Filters -->
+    <div class="card">
+        <div class="card-body">
+            <form id="filterForm" th:action="@{/indicators}" method="get">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employeeSelect" class="form-label">Employees:</label>
+                        <select id="employeeSelect" name="employeeIds" multiple class="form-control">
+                            <option th:each="employee : ${employees}"
+                                    th:value="${employee.id}"
+                                    th:text="${employee.employeeName}"
+                                    th:selected="${selectedEmployeeIds != null and #lists.contains(selectedEmployeeIds, employee.id)}"></option>
+                        </select>
+                        <small>Hold Ctrl/Cmd to select multiple. Leave empty for all employees.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="startDate" class="form-label">Start Date:</label>
+                        <input type="date" id="startDate" name="startDate" th:value="${startDate}" required class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endDate" class="form-label">End Date:</label>
+                        <input type="date" id="endDate" name="endDate" th:value="${endDate}" required class="form-control">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    <a th:href="@{/indicators}" class="btn btn-outline">Clear</a>
+                </div>
+            </form>
         </div>
-        <div th:if="${efficiencyData != null and !efficiencyData.isEmpty()}" id="resultsTable">
-            <h2>Efficiency Results</h2>
-            <table class="data-table">
+    </div>
+
+    <!-- Results -->
+    <div class="card">
+        <div class="table-container">
+            <table>
                 <thead>
                 <tr>
                     <th>Employee Name</th>
@@ -58,24 +61,23 @@
                     <th>Efficiency (%)</th>
                 </tr>
                 </thead>
-                <tbody id="resultsBody">
-                    <tr th:each="row : ${efficiencyData}">
-                        <td th:text="${row.employeeName != null ? row.employeeName : 'N/A'}"></td>
-                        <td th:text="${#numbers.formatDecimal(row.totalHours, 1, 2)}"></td>
-                        <td th:text="${#numbers.formatDecimal(row.productiveHours, 1, 2)}"></td>
-                        <td th:text="${#numbers.formatDecimal(row.efficiency, 1, 2) + '%'}"></td>
-                    </tr>
+                <tbody>
+                <tr th:if="${efficiencyData == null or efficiencyData.isEmpty()}">
+                    <td colspan="4" class="empty-state">
+                        <p>No results found for the selected filters. Please try different criteria.</p>
+                    </td>
+                </tr>
+                <tr th:each="row : ${efficiencyData}">
+                    <td th:text="${row.employeeName != null ? row.employeeName : 'N/A'}"></td>
+                    <td th:text="${#numbers.formatDecimal(row.totalHours, 1, 2)}"></td>
+                    <td th:text="${#numbers.formatDecimal(row.productiveHours, 1, 2)}"></td>
+                    <td th:text="${#numbers.formatDecimal(row.efficiency, 1, 2) + '%'}"></td>
+                </tr>
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 
-<script>
-    function toggleMobileMenu() {
-        const navbar = document.getElementById('navbarMenu');
-        navbar.classList.toggle('active');
-    }
-</script>
 </body>
 </html>
