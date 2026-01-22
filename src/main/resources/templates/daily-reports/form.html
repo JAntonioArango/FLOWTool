@@ -68,39 +68,53 @@
 <script th:inline="javascript">
     /*<![CDATA[*/
     const procedures = /*[[${procedures}]]*/ [] || [];
+    const existingActivities = /*[[${activitiesJson}]]*/ [] || [];
     let activityCount = 0;
 
-    function addActivityForm() {
+    function addActivityForm(activity = null) {
         activityCount++;
         const container = document.getElementById('activities-container');
         const activityForm = document.createElement('div');
         activityForm.classList.add('activity-form');
+
+        const opNumber = activity && activity.op ? activity.op.opNumber : '';
+        const opId = activity && activity.op ? activity.op.id : '';
+        const productReference = activity && activity.op ? activity.op.productReference : '';
+        const opProjectMachine = activity && activity.op && activity.op.projectMachine ? activity.op.projectMachine.name : '';
+        const opQuantity = activity && activity.op ? activity.op.quantity : '';
+        const procedureId = activity && activity.procedure ? activity.procedure.id : '';
+        const projectMachineId = activity && activity.projectMachine ? activity.projectMachine.id : '';
+        const time = activity ? activity.time : '';
+        const realQuantity = activity ? activity.realQuantity : '';
+        const activityId = activity ? activity.id : '';
+
         activityForm.innerHTML = `
             <h3>Activity ${activityCount}</h3>
+            <input type="hidden" name="activities[${activityCount-1}].id" value="${activityId}">
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label" for="opNumber${activityCount}">OP Number:</label>
                     <div style="display: flex; gap: 10px;">
-                        <input type="text" id="opNumber${activityCount}" name="activities[${activityCount-1}].opNumber" class="form-control" inputmode="numeric">
+                        <input type="text" id="opNumber${activityCount}" name="activities[${activityCount-1}].opNumber" class="form-control" inputmode="numeric" value="${opNumber}">
                         <button type="button" class="btn btn-outline" onclick="searchOp(this)">Search</button>
                     </div>
                 </div>
             </div>
-            <input type="hidden" name="activities[${activityCount-1}].op.id" id="opIdHidden${activityCount}">
+            <input type="hidden" name="activities[${activityCount-1}].op.id" id="opIdHidden${activityCount}" value="${opId}">
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label" for="productReference${activityCount}">Reference:</label>
-                    <input type="text" id="productReference${activityCount}" class="form-control" readonly placeholder="Reference will be loaded from OP">
+                    <input type="text" id="productReference${activityCount}" class="form-control" readonly placeholder="Reference will be loaded from OP" value="${productReference}">
                 </div>
             </div>
             <div class="form-group">
                 <label for="opProjectMachine${activityCount}" class="form-label">OP Project:</label>
-                <input type="text" id="opProjectMachine${activityCount}" class="form-control" readonly placeholder="OP Project will be loaded from OP">
+                <input type="text" id="opProjectMachine${activityCount}" class="form-control" readonly placeholder="OP Project will be loaded from OP" value="${opProjectMachine}">
             </div>
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label" for="quantity${activityCount}">OP Quantity:</label>
-                    <input type="text" id="quantity${activityCount}" class="form-control" inputmode="numeric" readonly placeholder="OP Quantity will be loaded from OP">
+                    <input type="text" id="quantity${activityCount}" class="form-control" inputmode="numeric" readonly placeholder="OP Quantity will be loaded from OP" value="${opQuantity}">
                 </div>
             </div>
             <div class="form-row">
@@ -108,7 +122,7 @@
                     <label class="form-label" for="procedureId${activityCount}">Procedure:</label>
                     <select id="procedureId${activityCount}" name="activities[${activityCount-1}].procedure.id" class="form-control">
                         <option value="">-- Select Procedure --</option>
-                        ${procedures.map(p => `<option value="${p.id}">${p.procedureName}</option>`).join('')}
+                        ${procedures.map(p => `<option value="${p.id}" ${p.id == procedureId ? 'selected' : ''}>${p.procedureName}</option>`).join('')}
                     </select>
                 </div>
             </div>
@@ -121,11 +135,11 @@
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label" for="durationMinutes${activityCount}">Duration (min):</label>
-                    <input type="number" id="durationMinutes${activityCount}" name="activities[${activityCount-1}].time" class="form-control" min="1" required>
+                    <input type="number" id="durationMinutes${activityCount}" name="activities[${activityCount-1}].time" class="form-control" min="1" required value="${time}">
                 </div>
                 <div class="form-group">
                     <label class="form-label" for="realQuantity${activityCount}">Real Quantity:</label>
-                    <input type="number" id="realQuantity${activityCount}" name="activities[${activityCount-1}].realQuantity" class="form-control" min="1">
+                    <input type="number" id="realQuantity${activityCount}" name="activities[${activityCount-1}].realQuantity" class="form-control" min="1" value="${realQuantity}">
                 </div>
             </div>
             <button type="button" class="btn btn-danger" onclick="removeActivityForm(this)">Remove</button>
@@ -136,13 +150,18 @@
         procedureSelect.addEventListener('change', function() {
             fetchAndPopulateProjectMachines(this.value, activityForm);
         });
+
+        // Initial population of project machines if procedure is selected
+        if (procedureId) {
+            fetchAndPopulateProjectMachines(procedureId, activityForm, projectMachineId);
+        }
     }
 
     function removeActivityForm(button) {
         button.closest('.activity-form').remove();
     }
 
-    function fetchAndPopulateProjectMachines(procedureId, activityForm) {
+    function fetchAndPopulateProjectMachines(procedureId, activityForm, selectedProjectMachineId = null) {
         const projectMachineSelect = activityForm.querySelector('select[id^="projectMachine"]');
         projectMachineSelect.innerHTML = '<option value="">Select Project/Machine</option>';
 
@@ -159,6 +178,9 @@
                         const option = document.createElement('option');
                         option.value = pm.id;
                         option.textContent = pm.name;
+                        if (selectedProjectMachineId && pm.id == selectedProjectMachineId) {
+                            option.selected = true;
+                        }
                         projectMachineSelect.appendChild(option);
                     });
                 })
@@ -199,6 +221,15 @@
                 console.error('Error:', error);
             });
     }
+
+    // Load existing activities on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        if (existingActivities && existingActivities.length > 0) {
+            existingActivities.forEach(activity => {
+                addActivityForm(activity);
+            });
+        }
+    });
     /*]]>*/
 </script>
 

@@ -20,7 +20,8 @@ spring:
 
     hikari:
       initialization-fail-timeout: 0
-      connection-timeout: 30000
+      connection-timeout: 40000
+      maximum-pool-size: 5
 
   Jackson:
     serialization:

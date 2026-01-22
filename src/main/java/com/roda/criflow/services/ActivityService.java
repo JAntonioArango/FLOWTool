@@ -62,6 +62,54 @@ public class ActivityService {
         });
     }
 
+
+    /**
+     * Calculates productive hours for a given activity.
+     * Formula: (realQuantity * secondsPerUnit) / 3600
+     *
+     * @param activity The activity to calculate productive hours for
+     * @return Productive hours as Double, or null if quota not found or realQuantity is null
+     */
+    public Double calculateProductiveHours(Activity activity) {
+        if (activity == null || activity.getRealQuantity() == null) {
+            return null;
+        }
+
+        if (activity.getProcedure() == null || activity.getProjectMachine() == null) {
+            log.warn("Activity {} missing procedure or project machine", activity.getId());
+            return null;
+        }
+
+        // Find the quota for this procedure and project machine
+        return quotaRepository
+                .findByProcedureIdAndProjectMachineId(
+                        activity.getProcedure().getId(),
+                        activity.getProjectMachine().getId()
+                )
+                .map(quota -> activity.getProductiveHours(quota.getSecondsPerUnit()))
+                .orElse(null);
+    }
+
+    /**
+     * Gets the quota (secondsPerUnit) for a given activity.
+     *
+     * @param activity The activity to get quota for
+     * @return The Quota entity, or null if not found
+     */
+    public Quota getQuotaForActivity(Activity activity) {
+        if (activity == null || activity.getProcedure() == null || activity.getProjectMachine() == null) {
+            return null;
+        }
+
+        return quotaRepository
+                .findByProcedureIdAndProjectMachineId(
+                        activity.getProcedure().getId(),
+                        activity.getProjectMachine().getId()
+                )
+                .orElse(null);
+    }
+
+
     private void reassociateDetachedEntities(Activity activity) {
         if (activity.getOp() != null && activity.getOp().getId() != null) {
             Op managedOp = opRepository.findById(activity.getOp().getId())

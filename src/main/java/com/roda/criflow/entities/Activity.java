@@ -54,4 +54,35 @@ public class Activity {
     protected void onCreate() {
         createdAt = LocalDateTime.now();
     }
+
+    /**
+     * Calculates productive hours based on real quantity and quota (secondsPerUnit).
+     * Formula: (realQuantity * secondsPerUnit) / 3600
+     *
+     * @param secondsPerUnit The quota value from the Quota entity
+     * @return Productive hours as Double, or null if realQuantity is null
+     */
+    @Transient
+    public Double getProductiveHours(Double secondsPerUnit) {
+        if (realQuantity == null || secondsPerUnit == null) {
+            return null;
+        }
+        return (realQuantity * secondsPerUnit) / 3600.0;
+    }
+
+//    /**
+//     * Calculates productive hours using a Quota object.
+//     *
+//     * @param quota The Quota entity containing secondsPerUnit
+//     * @return Productive hours as Double, or null if quota or realQuantity is null
+//     */
+//    @Transient
+//    public Double getProductiveHours(com.roda.criflow.entities.Quota quota) {
+//        if (quota == null) {
+//            return null;
+//        }
+//        return getProductiveHours(quota.getSecondsPerUnit());
+//    }
+
+
 }

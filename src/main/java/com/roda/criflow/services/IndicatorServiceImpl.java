@@ -15,12 +15,10 @@ public class IndicatorServiceImpl implements IndicatorService {
     private final DailyReportRepository dailyReportRepository;
 
     @Override
-    public List<EfficiencyData> getEfficiencyData(List<Long> employeeIds, Long areaId, LocalDate startDate, LocalDate endDate) {
-        return dailyReportRepository.findEfficiencyData(employeeIds, startDate, endDate);
-    }
-
-    @Override
-    public Double getTotalHoursWorked(LocalDate startDate, LocalDate endDate) {
-        return dailyReportRepository.sumHoursWorkedByDateRange(startDate, endDate);
+    public List<EfficiencyData> getEfficiencyData(List<Long> employeeIds, Long areaId,
+                                                  LocalDate startDate, LocalDate endDate) {
+        // Pass null if employeeIds is empty to get all employees
+        List<Long> effectiveIds = (employeeIds == null || employeeIds.isEmpty()) ? null : employeeIds;
+        return dailyReportRepository.findEfficiencyData(effectiveIds, startDate, endDate);
     }
 }
