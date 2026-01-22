@@ -1,4 +1,4 @@
-package com.roda.criflow.services;
+package com.roda.criflow.repository;
 
 import com.roda.criflow.dto.EfficiencyData;
 

@@ -25,12 +25,15 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
 
     @Query("SELECT new com.roda.criflow.dto.EfficiencyData(" +
             "e.employeeName, " +
-            "SUM(a.time) / 60.0, " +
-            "SUM(CASE WHEN a.procedure.productive = true THEN a.time ELSE 0 END) / 60.0, " +
-            "(SUM(CASE WHEN a.procedure.productive = true THEN a.time ELSE 0 END) * 100.0) / SUM(a.time)) " +
-            "FROM Activity a JOIN a.employee e " +
+            "COALESCE(SUM(a.time), 0) / 60.0, " +
+            "COALESCE(SUM(a.realQuantity * q.secondsPerUnit), 0) / 3600.0, " +
+            "CASE WHEN COALESCE(SUM(a.time), 0) > 0 THEN (COALESCE(SUM(a.realQuantity * q.secondsPerUnit), 0) / COALESCE(SUM(a.time), 0)) * 100 ELSE 0.0 END) " +
+            "FROM Activity a " +
+            "JOIN a.employee e " +
+            "JOIN a.procedure p " +
+            "LEFT JOIN Quota q ON q.procedureId = p.id AND q.projectMachine.id = a.projectMachine.id " +
             "WHERE (:employeeId IS NULL OR e.id = :employeeId) " +
-            "AND (:areaId IS NULL OR a.procedure.area.id = :areaId) " +
+            "AND (:areaId IS NULL OR p.area.id = :areaId) " +
             "AND (a.activityDate BETWEEN :startDate AND :endDate) " +
             "GROUP BY e.employeeName")
     List<EfficiencyData> findEfficiencyData(@Param("employeeId") Long employeeId,

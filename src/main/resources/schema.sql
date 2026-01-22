@@ -78,6 +78,7 @@ CREATE TABLE IF NOT EXISTS `activities` (
   `op_id` BIGINT,
   `project_machine_id` BIGINT,
   `real_quantity` BIGINT,
+  `productive_minutes` BIGINT,
   `created_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   `updated_at` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   FOREIGN KEY (`project_machine_id`) REFERENCES `projects_machines`(`id`),

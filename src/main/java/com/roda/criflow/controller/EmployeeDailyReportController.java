@@ -14,7 +14,10 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/daily-reports")
@@ -39,6 +42,7 @@ public class EmployeeDailyReportController {
         model.addAttribute("dailyReportWrapper", wrapper);
         model.addAttribute("employees", employeeRepository.findAll());
         model.addAttribute("procedures", procedureRepository.findAll());
+        model.addAttribute("activitiesJson", new ArrayList<>());
         return "daily-reports/form";
     }
 
@@ -54,6 +58,45 @@ public class EmployeeDailyReportController {
         model.addAttribute("dailyReportWrapper", wrapper);
         model.addAttribute("employees", employeeRepository.findAll());
         model.addAttribute("procedures", procedureRepository.findAll());
+
+        List<Map<String, Object>> activitiesForJs = new ArrayList<>();
+        for (Activity activity : activities) {
+            Map<String, Object> activityMap = new HashMap<>();
+            activityMap.put("id", activity.getId());
+            activityMap.put("time", activity.getTime());
+            activityMap.put("realQuantity", activity.getRealQuantity());
+
+            if (activity.getOp() != null) {
+                Map<String, Object> opMap = new HashMap<>();
+                opMap.put("id", activity.getOp().getId());
+                opMap.put("opNumber", activity.getOp().getOpNumber());
+                opMap.put("productReference", activity.getOp().getProductReference());
+                opMap.put("quantity", activity.getOp().getQuantity());
+
+                if (activity.getOp().getProjectMachine() != null) {
+                    Map<String, Object> pmMap = new HashMap<>();
+                    pmMap.put("name", activity.getOp().getProjectMachine().getName());
+                    opMap.put("projectMachine", pmMap);
+                }
+                activityMap.put("op", opMap);
+            }
+
+            if (activity.getProcedure() != null) {
+                Map<String, Object> procMap = new HashMap<>();
+                procMap.put("id", activity.getProcedure().getId());
+                activityMap.put("procedure", procMap);
+            }
+
+            if (activity.getProjectMachine() != null) {
+                Map<String, Object> pmMap = new HashMap<>();
+                pmMap.put("id", activity.getProjectMachine().getId());
+                activityMap.put("projectMachine", pmMap);
+            }
+
+            activitiesForJs.add(activityMap);
+        }
+        model.addAttribute("activitiesJson", activitiesForJs);
+
         return "daily-reports/form";
     }
 
@@ -73,7 +116,11 @@ public class EmployeeDailyReportController {
                 if (activity.getTime() != null) {
                     activity.setEmployee(employee);
                     activity.setActivityDate(dailyReport.getDate());
-                    activityService.createActivity(activity);
+                    if (activity.getId() == null) {
+                        activityService.createActivity(activity);
+                    } else {
+                        activityService.updateActivity(activity);
+                    }
                 }
             }
         }

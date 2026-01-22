@@ -34,7 +34,6 @@ public class ActivityTest {
         procedure = new Procedure();
         procedure.setArea(area);
         procedure.setProcedureName("Test Procedure");
-        procedure.setProductive(true);
         entityManager.persist(procedure);
 
         projectMachine = new ProjectMachine();

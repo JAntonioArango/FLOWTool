@@ -40,6 +40,7 @@ public class ActivityService {
     @CacheEvict(value = "activities", allEntries = true)
     public void createActivity(Activity activity) {
         reassociateDetachedEntities(activity);
+        calculateAndSetProductiveMinutes(activity);
         activityRepository.save(activity);
     }
 
@@ -52,6 +53,7 @@ public class ActivityService {
     @CacheEvict(value = "activities", allEntries = true)
     public void updateActivity(Activity activity) {
         reassociateDetachedEntities(activity);
+        calculateAndSetProductiveMinutes(activity);
         activityRepository.save(activity);
     }
 
@@ -107,6 +109,16 @@ public class ActivityService {
                         activity.getProjectMachine().getId()
                 )
                 .orElse(null);
+    }
+
+    private void calculateAndSetProductiveMinutes(Activity activity) {
+        if (activity.getRealQuantity() != null) {
+            Quota quota = getQuotaForActivity(activity);
+            if (quota != null && quota.getSecondsPerUnit() != null) {
+                double productiveMinutes = (activity.getRealQuantity() * quota.getSecondsPerUnit()) / 60;
+                activity.setProductiveMinutes((long) productiveMinutes);
+            }
+        }
     }
 
 

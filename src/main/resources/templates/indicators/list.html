@@ -14,14 +14,15 @@
 
     <div class="filters-card">
         <h2>Filters</h2>
-        <form id="filterForm">
+        <form id="filterForm" th:action="@{/indicators}" method="get">
             <div class="form-group">
                 <label for="employeeSelect">Employees:</label>
                 <select id="employeeSelect" name="employeeIds" multiple>
-                    <option value="">All Employees</option>
+                    <!-- Removed "All Employees" option to avoid binding issues; empty selection means all -->
                     <option th:each="employee : ${employees}"
                             th:value="${employee.id}"
-                            th:text="${employee.name}"></option>
+                            th:text="${employee.employeeName}"
+                            th:selected="${selectedEmployeeIds != null and #lists.contains(selectedEmployeeIds, employee.id)}"></option>
                 </select>
                 <small>Hold Ctrl/Cmd to select multiple. Leave empty for all employees.</small>
             </div>
@@ -29,12 +30,12 @@
             <div class="form-row">
                 <div class="form-group">
                     <label for="startDate">Start Date:</label>
-                    <input type="date" id="startDate" name="startDate" required>
+                    <input type="date" id="startDate" name="startDate" th:value="${startDate}" required>
                 </div>
 
                 <div class="form-group">
                     <label for="endDate">End Date:</label>
-                    <input type="date" id="endDate" name="endDate" required>
+                    <input type="date" id="endDate" name="endDate" th:value="${endDate}" required>
                 </div>
             </div>
 
@@ -43,11 +44,10 @@
     </div>
 
     <div id="resultsContainer">
-        <div id="loadingMessage" style="display: none;">Loading...</div>
-        <div id="noResultsMessage" style="display: none;" class="alert alert-info">
+        <div th:if="${efficiencyData == null or efficiencyData.isEmpty()}" class="alert alert-info">
             No results found for the selected filters. Please try different criteria.
         </div>
-        <div id="resultsTable" style="display: none;">
+        <div th:if="${efficiencyData != null and !efficiencyData.isEmpty()}" id="resultsTable">
             <h2>Efficiency Results</h2>
             <table class="data-table">
                 <thead>
@@ -59,6 +59,12 @@
                 </tr>
                 </thead>
                 <tbody id="resultsBody">
+                    <tr th:each="row : ${efficiencyData}">
+                        <td th:text="${row.employeeName != null ? row.employeeName : 'N/A'}"></td>
+                        <td th:text="${#numbers.formatDecimal(row.totalHours, 1, 2)}"></td>
+                        <td th:text="${#numbers.formatDecimal(row.productiveHours, 1, 2)}"></td>
+                        <td th:text="${#numbers.formatDecimal(row.efficiency, 1, 2) + '%'}"></td>
+                    </tr>
                 </tbody>
             </table>
         </div>
@@ -66,83 +72,6 @@
 </div>
 
 <script>
-    // Set default dates (last 30 days)
-    const endDate = new Date();
-    const startDate = new Date();
-    startDate.setDate(startDate.getDate() - 30);
-
-    document.getElementById('startDate').valueAsDate = startDate;
-    document.getElementById('endDate').valueAsDate = endDate;
-
-    // Handle form submission
-    document.getElementById('filterForm').addEventListener('submit', async function(e) {
-        e.preventDefault();
-
-        const formData = new FormData(this);
-        const startDate = formData.get('startDate');
-        const endDate = formData.get('endDate');
-
-        // Get selected employee IDs
-        const select = document.getElementById('employeeSelect');
-        const selectedOptions = Array.from(select.selectedOptions);
-        const employeeIds = selectedOptions
-            .map(opt => opt.value)
-            .filter(val => val !== ''); // Remove empty value
-
-        // Build query string
-        let queryParams = `startDate=${startDate}&endDate=${endDate}`;
-
-        // Only add employeeIds if specific employees are selected
-        if (employeeIds.length > 0) {
-            employeeIds.forEach(id => {
-                queryParams += `&employeeIds=${id}`;
-            });
-        }
-
-        // Show loading
-        document.getElementById('loadingMessage').style.display = 'block';
-        document.getElementById('noResultsMessage').style.display = 'none';
-        document.getElementById('resultsTable').style.display = 'none';
-
-        try {
-            const response = await fetch(`/indicators/api/efficiency?${queryParams}`);
-            const data = await response.json();
-
-            // Hide loading
-            document.getElementById('loadingMessage').style.display = 'none';
-
-            if (!data || data.length === 0) {
-                // Show no results message
-                document.getElementById('noResultsMessage').style.display = 'block';
-            } else {
-                // Display results
-                displayResults(data);
-            }
-        } catch (error) {
-            console.error('Error fetching data:', error);
-            document.getElementById('loadingMessage').style.display = 'none';
-            alert('Error loading data. Please try again.');
-        }
-    });
-
-    function displayResults(data) {
-        const tbody = document.getElementById('resultsBody');
-        tbody.innerHTML = '';
-
-        data.forEach(row => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = `
-                    <td>${row.employeeName || 'N/A'}</td>
-                    <td>${row.totalHours.toFixed(2)}</td>
-                    <td>${row.productiveHours.toFixed(2)}</td>
-                    <td>${row.efficiency.toFixed(2)}%</td>
-                `;
-            tbody.appendChild(tr);
-        });
-
-        document.getElementById('resultsTable').style.display = 'block';
-    }
-
     function toggleMobileMenu() {
         const navbar = document.getElementById('navbarMenu');
         navbar.classList.toggle('active');

@@ -27,7 +27,6 @@ public class ProjectMachineTest {
         procedure = new Procedure();
         procedure.setArea(area);
         procedure.setProcedureName("Test Procedure");
-        procedure.setProductive(true);
         entityManager.persist(procedure);
     }
 

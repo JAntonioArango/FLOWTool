@@ -46,6 +46,8 @@ public class Activity {
 
     private Long realQuantity;
 
+    private Long productiveMinutes;
+
     private LocalDate activityDate;
 
     private LocalDateTime createdAt;

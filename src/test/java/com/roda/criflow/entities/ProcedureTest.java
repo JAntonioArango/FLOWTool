@@ -30,7 +30,6 @@ public class ProcedureTest {
         Procedure procedure = new Procedure();
         procedure.setArea(area);
         procedure.setProcedureName("Test Procedure");
-        procedure.setProductive(true);
 
         entityManager.persistAndFlush(procedure);
 
@@ -39,6 +38,5 @@ public class ProcedureTest {
         assertThat(foundProcedure).isNotNull();
         assertThat(foundProcedure.getArea()).isEqualTo(procedure.getArea());
         assertThat(foundProcedure.getProcedureName()).isEqualTo(procedure.getProcedureName());
-        assertThat(foundProcedure.getProductive()).isEqualTo(procedure.getProductive());
     }
 }

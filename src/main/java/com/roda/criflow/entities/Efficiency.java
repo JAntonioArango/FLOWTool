@@ -25,11 +25,11 @@ public class Efficiency {
     private LocalDate date;
 
     @Column(name = "worked_hours")
-    private Double workedHours = 0.0;
+    private Double workedHours;
 
     @Column(name = "productive_hours")
-    private Double productiveHours = 0.0;
+    private Double productiveHours;
 
     @Column(name = "efficiency")
-    private Double efficiency = 0.0;
+    private Double efficiency;
 }
