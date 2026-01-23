@@ -18,19 +18,14 @@ public interface DailyReportRepository extends JpaRepository<DailyReport, Intege
 
     @Query("SELECT new com.roda.criflow.dto.EfficiencyData(" +
             "e.employeeName, " +
-            "COALESCE(SUM(dr.hoursWorked), 0.0), " +
-            "COALESCE(SUM(CASE WHEN p.productive = true THEN a.time / 60.0 ELSE 0 END), 0.0), " +
-            "CASE WHEN COALESCE(SUM(dr.hoursWorked), 0.0) > 0 " +
-            "THEN (COALESCE(SUM(CASE WHEN p.productive = true THEN a.time / 60.0 ELSE 0 END), 0.0) / SUM(dr.hoursWorked)) * 100 " +
-            "ELSE 0 END) " +
-            "FROM DailyReport dr " +
-            "JOIN dr.employee e " +
+            "COALESCE((SELECT SUM(dr2.hoursWorked) FROM DailyReport dr2 WHERE dr2.employee.id = e.id AND dr2.date BETWEEN :startDate AND :endDate), 0.0), " +
+            "COALESCE(SUM(CASE WHEN p.productive = true THEN a.time / 60.0 ELSE 0.0 END), 0.0)) " +
+            "FROM Employee e " +
             "LEFT JOIN Activity a ON a.employee.id = e.id AND a.activityDate BETWEEN :startDate AND :endDate " +
             "LEFT JOIN a.procedure p " +
-            "WHERE dr.date BETWEEN :startDate AND :endDate " +
-            "AND (:employeeIds IS NULL OR e.id IN :employeeIds) " +
+            "WHERE (:employeeIds IS NULL OR e.id IN :employeeIds) " +
             "GROUP BY e.id, e.employeeName " +
-            "HAVING COALESCE(SUM(dr.hoursWorked), 0.0) > 0")
+            "HAVING COALESCE((SELECT SUM(dr2.hoursWorked) FROM DailyReport dr2 WHERE dr2.employee.id = e.id AND dr2.date BETWEEN :startDate AND :endDate), 0.0) > 0")
     List<EfficiencyData> findEfficiencyData(
             @Param("employeeIds") List<Long> employeeIds,
             @Param("startDate") LocalDate startDate,

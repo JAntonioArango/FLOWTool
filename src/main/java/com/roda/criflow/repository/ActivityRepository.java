@@ -23,14 +23,22 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
     @EntityGraph(attributePaths = {"employee", "procedure", "op", "projectMachine"})
     Page<Activity> findAll(Pageable pageable);
 
+    @EntityGraph(attributePaths = {"employee", "procedure", "op", "projectMachine"})
+    @Query("SELECT a FROM Activity a WHERE " +
+           "(:employeeId IS NULL OR a.employee.id = :employeeId) AND " +
+           "(:procedureId IS NULL OR a.procedure.id = :procedureId) AND " +
+           "(:date IS NULL OR a.activityDate = :date)")
+    Page<Activity> findWithFilters(@Param("employeeId") Long employeeId,
+                                   @Param("procedureId") Long procedureId,
+                                   @Param("date") LocalDate date,
+                                   Pageable pageable);
+
     @Query("SELECT new com.roda.criflow.dto.EfficiencyData(" +
             "e.employeeName, " +
-            "COALESCE(SUM(dr.hoursWorked), 0.0), " + // Total worked hours from DailyReport
-            "COALESCE(SUM(a.productiveMinutes) / 60.0, 0.0), " + // Productive hours from productiveMinutes field
-            "CASE WHEN SUM(dr.hoursWorked) > 0 THEN (((SUM(a.productiveMinutes))/ 60.0 ) / SUM(dr.hoursWorked) * 100.0) ELSE 0.0 END) " + // Efficiency %
+            "COALESCE((SELECT SUM(dr2.hoursWorked) FROM DailyReport dr2 WHERE dr2.employee.id = e.id AND dr2.date BETWEEN :startDate AND :endDate), 0.0), " +
+            "COALESCE(SUM(a.productiveMinutes) / 60.0, 0.0)) " +
             "FROM Activity a " +
             "JOIN a.employee e " +
-            "JOIN DailyReport dr ON dr.employee.id = e.id AND dr.date = a.activityDate " +
             "WHERE a.activityDate BETWEEN :startDate AND :endDate " +
             "AND (:employeeId IS NULL OR e.id = :employeeId) " +
             "GROUP BY e.id, e.employeeName")
@@ -40,12 +48,10 @@ public interface ActivityRepository extends JpaRepository<Activity, Long> {
 
     @Query("SELECT new com.roda.criflow.dto.EfficiencyData(" +
             "e.employeeName, " +
-            "COALESCE(SUM(dr.hoursWorked), 0.0), " + // Total worked hours from DailyReport
-            "COALESCE(SUM(a.productiveMinutes) / 60.0, 0.0), " + // Productive hours from productiveMinutes field
-            "CASE WHEN SUM(dr.hoursWorked) > 0 THEN (((SUM(a.productiveMinutes)) / 60.0 )  / 60.0 / SUM(dr.hoursWorked) * 100.0) ELSE 0.0 END) " + // Efficiency %
+            "COALESCE((SELECT SUM(dr2.hoursWorked) FROM DailyReport dr2 WHERE dr2.employee.id = e.id AND dr2.date BETWEEN :startDate AND :endDate), 0.0), " +
+            "COALESCE(SUM(a.productiveMinutes) / 60.0, 0.0)) " +
             "FROM Activity a " +
             "JOIN a.employee e " +
-            "JOIN DailyReport dr ON dr.employee.id = e.id AND dr.date = a.activityDate " +
             "WHERE a.activityDate BETWEEN :startDate AND :endDate " +
             "AND e.id IN :employeeIds " +
             "GROUP BY e.id, e.employeeName")

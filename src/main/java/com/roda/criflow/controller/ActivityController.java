@@ -7,10 +7,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -25,8 +27,18 @@ public class ActivityController {
     private final ProcedureService procedureService;
 
     @GetMapping
-    public String listActivities(Model model, Pageable pageable) {
-        Page<Activity> activities = activityService.getAllActivities(pageable);
+    public String listActivities(Model model,
+                                 @RequestParam(required = false) Long employeeId,
+                                 @RequestParam(required = false) Long procedureId,
+                                 @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+                                 Pageable pageable) {
+        Page<Activity> activities;
+
+        if (employeeId != null || procedureId != null || date != null) {
+            activities = activityService.getActivitiesWithFilters(employeeId, procedureId, date, pageable);
+        } else {
+            activities = activityService.getAllActivities(pageable);
+        }
 
         // Calculate productive hours for each activity
         Map<Long, Double> productiveHoursMap = new HashMap<>();
@@ -39,6 +51,12 @@ public class ActivityController {
 
         model.addAttribute("activities", activities);
         model.addAttribute("productiveHoursMap", productiveHoursMap);
+        model.addAttribute("employees", employeeService.getAllEmployees());
+        model.addAttribute("procedures", procedureService.getAllProcedures());
+        model.addAttribute("selectedEmployeeId", employeeId);
+        model.addAttribute("selectedProcedureId", procedureId);
+        model.addAttribute("selectedDate", date);
+
         return "activities/list";
     }
 
@@ -74,70 +92,4 @@ public class ActivityController {
         activityService.deleteActivity(id);
         return "redirect:/activities";
     }
-
-
-
-
-//    private final ActivityService activityService;
-//    private final EmployeeService employeeService;
-//    private final ProcedureService procedureService;
-//    private final OpService opService;
-//    private final ProjectMachineService projectMachineService;
-//    private final DailyReportService dailyReportService;
-//
-//    @GetMapping
-//    public String getAllActivitiesView(Model model, @RequestParam(defaultValue = "0") int page) {
-//        Page<Activity> activities = activityService.getAllActivities(PageRequest.of(page, 50));
-//        model.addAttribute("activities", activities);
-//        return "activities/list";
-//    }
-//
-//    @GetMapping("/new")
-//    public String showCreateForm(Model model) {
-//        model.addAttribute("activity", new Activity());
-//        addDropdownData(model);
-//        return "activities/form";
-//    }
-//
-//    @GetMapping("/{id}/edit")
-//    public String showEditForm(@PathVariable Long id, Model model) {
-//        Activity activity = activityService.findActivityById(id);
-//
-//        if (activity.getEmployee() != null && activity.getActivityDate() != null) {
-//            Optional<DailyReport> dailyReport = dailyReportService.findByEmployeeIdAndDate(
-//                    activity.getEmployee().getId(),
-//                    activity.getActivityDate()
-//            );
-//
-//            if (dailyReport.isPresent()) {
-//                return "redirect:/daily-reports/" + dailyReport.get().getId() + "/edit";
-//            }
-//        }
-//
-//        model.addAttribute("activity", activity);
-//        addDropdownData(model);
-//        return "activities/form";
-//    }
-//
-//    @PostMapping("/save")
-//    public String saveActivity(@ModelAttribute Activity activity) {
-//        if (activity.getId() != null) {
-//            activityService.updateActivity(activity);
-//        } else {
-//            activityService.createActivity(activity);
-//        }
-//        return "redirect:/activities";
-//    }
-//
-//    @PostMapping("/{id}/delete")
-//    public String deleteActivityWeb(@PathVariable Long id) {
-//        activityService.deleteActivity(id);
-//        return "redirect:/activities";
-//    }
-//
-//    private void addDropdownData(Model model) {
-//        model.addAttribute("employees", employeeService.getAllEmployees());
-//        model.addAttribute("procedures", procedureService.getAllProcedures());
-//        model.addAttribute("projectMachines", projectMachineService.getAllProjectMachines());
-//    }
 }

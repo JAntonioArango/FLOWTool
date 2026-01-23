@@ -6,6 +6,13 @@
     <title>Indicators - CRIFlow</title>
     <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <style>
+        /* Make calendar icon white in dark mode */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+    </style>
 </head>
 <body>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
@@ -21,14 +28,14 @@
             <form id="filterForm" th:action="@{/indicators}" method="get">
                 <div class="form-row">
                     <div class="form-group">
-                        <label for="employeeSelect" class="form-label">Employees:</label>
-                        <select id="employeeSelect" name="employeeIds" multiple class="form-control">
+                        <label for="employeeId" class="form-label">Employee:</label>
+                        <select id="employeeId" name="employeeId" class="form-control">
+                            <option value="">All employees</option>
                             <option th:each="employee : ${employees}"
                                     th:value="${employee.id}"
                                     th:text="${employee.employeeName}"
-                                    th:selected="${selectedEmployeeIds != null and #lists.contains(selectedEmployeeIds, employee.id)}"></option>
+                                    th:selected="${selectedEmployeeId != null and employee.id == selectedEmployeeId}"></option>
                         </select>
-                        <small>Hold Ctrl/Cmd to select multiple. Leave empty for all employees.</small>
                     </div>
 
                     <div class="form-group">
@@ -42,7 +49,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <button type="submit" class="btn btn-primary">Apply Filters</button>
+                    <button type="submit" class="btn btn-primary">Search</button>
                     <a th:href="@{/indicators}" class="btn btn-outline">Clear</a>
                 </div>
             </form>

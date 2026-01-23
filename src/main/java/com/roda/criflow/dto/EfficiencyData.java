@@ -12,4 +12,11 @@ public class EfficiencyData {
     private double totalHours;
     private double productiveHours;
     private double efficiency;
+
+    public EfficiencyData(String employeeName, Double totalHours, Double productiveHours) {
+        this.employeeName = employeeName;
+        this.totalHours = totalHours != null ? totalHours : 0.0;
+        this.productiveHours = productiveHours != null ? productiveHours : 0.0;
+        this.efficiency = this.totalHours > 0 ? (this.productiveHours / this.totalHours) * 100 : 0.0;
+    }
 }

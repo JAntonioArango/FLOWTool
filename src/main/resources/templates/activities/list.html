@@ -6,6 +6,13 @@
     <title>Activities - CRIFlow</title>
     <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
+    <style>
+        /* Make calendar icon white in dark mode */
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+    </style>
 </head>
 
 <body>
@@ -14,9 +21,52 @@
 <div class="container">
     <div class="page-header">
         <h1 class="page-title">Activities</h1>
-        <a th:href="@{/activities/new}" class="btn btn-primary">Add New Activity</a>
+<!--        <a th:href="@{/activities/new}" class="btn btn-primary">Add New Activity</a>-->
     </div>
 
+    <!-- Filters -->
+    <div class="card">
+        <div class="card-body">
+            <form id="filterForm" th:action="@{/activities}" method="get">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="employeeId" class="form-label">Employee:</label>
+                        <select id="employeeId" name="employeeId" class="form-control">
+                            <option value="">All Employees</option>
+                            <option th:each="employee : ${employees}"
+                                    th:value="${employee.id}"
+                                    th:text="${employee.employeeName}"
+                                    th:selected="${employee.id == selectedEmployeeId}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="procedureId" class="form-label">Procedure:</label>
+                        <select id="procedureId" name="procedureId" class="form-control">
+                            <option value="">All Procedures</option>
+                            <option th:each="procedure : ${procedures}"
+                                    th:value="${procedure.id}"
+                                    th:text="${procedure.procedureName}"
+                                    th:selected="${procedure.id == selectedProcedureId}">
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date" class="form-label">Date:</label>
+                        <input type="date" id="date" name="date" class="form-control" th:value="${selectedDate}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <button type="submit" class="btn btn-primary">Search</button>
+                    <a th:href="@{/activities}" class="btn btn-outline">Clear</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Results -->
     <div class="card">
         <div class="table-container">
             <table>
@@ -73,9 +123,9 @@
             </table>
         </div>
         <div th:if="${activities.totalPages > 1}" class="pagination">
-            <a th:if="${activities.hasPrevious()}" th:href="@{/activities(page=${activities.number - 1})}">Previous</a>
+            <a th:if="${activities.hasPrevious()}" th:href="@{/activities(page=${activities.number - 1}, employeeId=${selectedEmployeeId}, procedureId=${selectedProcedureId}, date=${selectedDate})}">Previous</a>
             <span th:text="${activities.number + 1} + ' of ' + ${activities.totalPages}"></span>
-            <a th:if="${activities.hasNext()}" th:href="@{/activities(page=${activities.number + 1})}">Next</a>
+            <a th:if="${activities.hasNext()}" th:href="@{/activities(page=${activities.number + 1}, employeeId=${selectedEmployeeId}, procedureId=${selectedProcedureId}, date=${selectedDate})}">Next</a>
         </div>
     </div>
 </div>

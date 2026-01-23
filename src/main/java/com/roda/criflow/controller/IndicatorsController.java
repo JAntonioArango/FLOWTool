@@ -28,7 +28,7 @@ public class IndicatorsController {
     }
 
     @GetMapping
-    public String getIndicators(@RequestParam(name = "employeeIds", required = false) List<Long> employeeIds,
+    public String getIndicators(@RequestParam(name = "employeeId", required = false) Long employeeId,
                                 @RequestParam(name = "startDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
                                 @RequestParam(name = "endDate", required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate,
                                 Model model) {
@@ -43,8 +43,8 @@ public class IndicatorsController {
             endDate = LocalDate.now();
         }
 
-        // Convert empty list to null for "all employees" logic
-        List<Long> effectiveEmployeeIds = (employeeIds == null || employeeIds.isEmpty()) ? null : employeeIds;
+        // Convert single ID to list or null for "all employees" logic
+        List<Long> effectiveEmployeeIds = (employeeId == null) ? null : List.of(employeeId);
 
         List<EfficiencyData> efficiencyData = indicatorService.getEfficiencyData(effectiveEmployeeIds, null, startDate, endDate);
 
@@ -56,7 +56,7 @@ public class IndicatorsController {
         model.addAttribute("efficiencyData", efficiencyData);
         model.addAttribute("startDate", startDate);
         model.addAttribute("endDate", endDate);
-        model.addAttribute("selectedEmployeeIds", employeeIds);
+        model.addAttribute("selectedEmployeeId", employeeId);
 
         return "indicators/list";
     }

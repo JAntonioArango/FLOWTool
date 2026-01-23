@@ -1,7 +1,17 @@
 package com.roda.criflow.services;
 
-import com.roda.criflow.entities.*;
-import com.roda.criflow.repository.*;
+import com.roda.criflow.entities.Activity;
+import com.roda.criflow.entities.Employee;
+import com.roda.criflow.entities.Op;
+import com.roda.criflow.entities.Procedure;
+import com.roda.criflow.entities.ProjectMachine;
+import com.roda.criflow.entities.Quota;
+import com.roda.criflow.repository.ActivityRepository;
+import com.roda.criflow.repository.EmployeeRepository;
+import com.roda.criflow.repository.OpRepository;
+import com.roda.criflow.repository.ProcedureRepository;
+import com.roda.criflow.repository.ProjectMachineRepository;
+import com.roda.criflow.repository.QuotaRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -30,6 +40,10 @@ public class ActivityService {
     @Cacheable("activities")
     public Page<Activity> getAllActivities(Pageable pageable) {
         return activityRepository.findAll(pageable);
+    }
+
+    public Page<Activity> getActivitiesWithFilters(Long employeeId, Long procedureId, LocalDate date, Pageable pageable) {
+        return activityRepository.findWithFilters(employeeId, procedureId, date, pageable);
     }
 
     public List<Activity> findByEmployeeIdAndActivityDate(Long employeeId, LocalDate date) {

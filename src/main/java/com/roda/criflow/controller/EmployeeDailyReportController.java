@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -101,7 +102,34 @@ public class EmployeeDailyReportController {
     }
 
     @PostMapping("/save")
-    public String saveDailyReport(@ModelAttribute DailyReportWrapper dailyReportWrapper) {
+    public String saveDailyReport(@ModelAttribute DailyReportWrapper dailyReportWrapper, Model model, RedirectAttributes redirectAttributes) {
+        // Validate that there is at least one activity
+        if (dailyReportWrapper.getActivities() == null || dailyReportWrapper.getActivities().isEmpty()) {
+            model.addAttribute("error", "At least one activity is required.");
+            model.addAttribute("dailyReportWrapper", dailyReportWrapper);
+            model.addAttribute("employees", employeeRepository.findAll());
+            model.addAttribute("procedures", procedureRepository.findAll());
+            model.addAttribute("activitiesJson", new ArrayList<>());
+            return "daily-reports/form";
+        }
+
+        // Filter out empty activities if any (though the frontend might handle this, good to be safe)
+        List<Activity> validActivities = new ArrayList<>();
+        for (Activity activity : dailyReportWrapper.getActivities()) {
+            if (activity.getTime() != null) {
+                validActivities.add(activity);
+            }
+        }
+
+        if (validActivities.isEmpty()) {
+            model.addAttribute("error", "At least one valid activity is required.");
+            model.addAttribute("dailyReportWrapper", dailyReportWrapper);
+            model.addAttribute("employees", employeeRepository.findAll());
+            model.addAttribute("procedures", procedureRepository.findAll());
+            model.addAttribute("activitiesJson", new ArrayList<>());
+            return "daily-reports/form";
+        }
+        
         DailyReport dailyReport = dailyReportWrapper.getDailyReport();
         
         if (dailyReport.getId() == null) {
@@ -110,18 +138,14 @@ public class EmployeeDailyReportController {
             dailyReportService.updateDailyReport(dailyReport.getId(), dailyReport);
         }
 
-        if (dailyReportWrapper.getActivities() != null) {
-            Employee employee = employeeRepository.findById(dailyReport.getEmployeeId()).orElse(null);
-            for (Activity activity : dailyReportWrapper.getActivities()) {
-                if (activity.getTime() != null) {
-                    activity.setEmployee(employee);
-                    activity.setActivityDate(dailyReport.getDate());
-                    if (activity.getId() == null) {
-                        activityService.createActivity(activity);
-                    } else {
-                        activityService.updateActivity(activity);
-                    }
-                }
+        Employee employee = employeeRepository.findById(dailyReport.getEmployeeId()).orElse(null);
+        for (Activity activity : validActivities) {
+            activity.setEmployee(employee);
+            activity.setActivityDate(dailyReport.getDate());
+            if (activity.getId() == null) {
+                activityService.createActivity(activity);
+            } else {
+                activityService.updateActivity(activity);
             }
         }
 
