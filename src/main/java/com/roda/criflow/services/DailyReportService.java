@@ -59,4 +59,8 @@ public class DailyReportService {
     public Optional<DailyReport> findByEmployeeIdAndDate(Long employeeId, LocalDate date) {
         return dailyReportRepository.findByEmployeeIdAndDate(employeeId, date);
     }
+
+    public boolean existsByEmployeeIdAndDate(Long employeeId, LocalDate date) {
+        return dailyReportRepository.findByEmployeeIdAndDate(employeeId, date).isPresent();
+    }
 }

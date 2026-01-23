@@ -103,6 +103,18 @@ public class EmployeeDailyReportController {
 
     @PostMapping("/save")
     public String saveDailyReport(@ModelAttribute DailyReportWrapper dailyReportWrapper, Model model, RedirectAttributes redirectAttributes) {
+        DailyReport dailyReport = dailyReportWrapper.getDailyReport();
+
+        // Validate that all fields are filled
+        if (dailyReport.getEmployeeId() == null || dailyReport.getDate() == null || dailyReport.getHoursWorked() == null) {
+            model.addAttribute("error", "Please fill all the fields.");
+            model.addAttribute("dailyReportWrapper", dailyReportWrapper);
+            model.addAttribute("employees", employeeRepository.findAll());
+            model.addAttribute("procedures", procedureRepository.findAll());
+            model.addAttribute("activitiesJson", new ArrayList<>());
+            return "daily-reports/form";
+        }
+
         // Validate that there is at least one activity
         if (dailyReportWrapper.getActivities() == null || dailyReportWrapper.getActivities().isEmpty()) {
             model.addAttribute("error", "At least one activity is required.");
@@ -129,9 +141,16 @@ public class EmployeeDailyReportController {
             model.addAttribute("activitiesJson", new ArrayList<>());
             return "daily-reports/form";
         }
-        
-        DailyReport dailyReport = dailyReportWrapper.getDailyReport();
-        
+
+        // Check for duplicates before saving
+        if (dailyReport.getId() == null) { // Only for new reports
+            boolean exists = dailyReportService.existsByEmployeeIdAndDate(dailyReport.getEmployeeId(), dailyReport.getDate());
+            if (exists) {
+                redirectAttributes.addFlashAttribute("error", "A daily report for this employee on this date already exists.");
+                return "redirect:/daily-reports/new";
+            }
+        }
+
         if (dailyReport.getId() == null) {
             dailyReportService.createDailyReport(dailyReport);
         } else {

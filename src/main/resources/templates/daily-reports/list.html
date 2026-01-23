@@ -14,6 +14,11 @@
         <a th:href="@{/daily-reports/new}" class="btn btn-primary">Add New Daily Report</a>
     </div>
 
+    <!-- Flash Message -->
+    <div th:if="${error}" class="alert alert-danger">
+        <p th:text="${error}"></p>
+    </div>
+
     <div class="card">
         <div class="table-container">
             <table>
