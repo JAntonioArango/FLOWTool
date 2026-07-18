@@ -1,0 +1,24 @@
+package com.roda.flowtool;
+
+import com.roda.flowtool.services.DataPopulationService;
+import org.springframework.boot.CommandLineRunner;
+import org.springframework.boot.SpringApplication;
+import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.cache.annotation.EnableCaching;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Profile;
+
+@SpringBootApplication
+@EnableCaching
+public class FlowToolApplication {
+
+    public static void main(String[] args) {
+        SpringApplication.run(FlowToolApplication.class, args);
+    }
+
+    @Bean
+    @Profile("!test")
+    public CommandLineRunner populateDatabase(DataPopulationService dataPopulationService) {
+        return args -> dataPopulationService.populateDatabase();
+    }
+}

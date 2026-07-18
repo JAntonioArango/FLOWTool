@@ -2,7 +2,7 @@ spring:
   config:
     import: optional:file:.env[.properties]
   application:
-    name: CRIFlow
+    name: FLOWTool
 
   docker:
     compose:

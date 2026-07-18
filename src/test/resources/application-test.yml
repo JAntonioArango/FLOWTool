@@ -1,5 +1,5 @@
 # =============================================================================
-# CRIFlow Test Configuration (application-test.yml)
+# FLOWTool Test Configuration (application-test.yml)
 # =============================================================================
 
 spring:
@@ -51,4 +51,4 @@ logging:
   level:
     org.springframework: INFO
     org.hibernate.SQL: DEBUG
-    com.roda.criflow: DEBUG
+    com.roda.flowtool: DEBUG

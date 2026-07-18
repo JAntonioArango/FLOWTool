@@ -3,9 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - CRIFlow</title>
+    <title>Dashboard - FLOWTool</title>
     <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}" />
+    <link rel="stylesheet" th:href="@{/css/dashboard-cards.css}" />
 </head>
 <body class="index-page">
 <!-- Navigation Bar -->
@@ -13,158 +14,6 @@
 
 <!-- Main Content -->
 <div class="container">
-    <style>
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 2rem;
-        }
-
-        .dashboard-card {
-            background-color: #090f20;
-            border: 1px solid #1e293b;
-            border-radius: 0.5rem;
-            box-shadow: var(--shadow);
-            padding: 1.5rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-            cursor: pointer;
-            text-decoration: none;
-            color: inherit;
-            display: block;
-        }
-
-        .dashboard-card:hover {
-            transform: translateY(-4px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .dashboard-card-header {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-            margin-bottom: 1rem;
-        }
-
-        .dashboard-card-icon {
-            width: 48px;
-            height: 48px;
-            background-color: rgba(16, 185, 129, 0.2);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            border-radius: 0.5rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #10b981;
-        }
-
-        .dashboard-card-icon svg {
-            width: 28px;
-            height: 28px;
-        }
-
-        .dashboard-card-title {
-            font-size: 1.25rem;
-            font-weight: 600;
-            color: var(--text-dark);
-        }
-
-        .dashboard-card-description {
-            color: var(--text-light);
-            font-size: 0.875rem;
-            margin-bottom: 1rem;
-        }
-
-        .dashboard-card-actions {
-            display: flex;
-            gap: 0.5rem;
-            flex-wrap: wrap;
-        }
-
-        .quick-action {
-            padding: 0.5rem 1rem;
-            background-color: var(--bg-light);
-            border-radius: 0.25rem;
-            font-size: 0.875rem;
-            color: var(--primary-color);
-            text-decoration: none;
-            transition: all 0.2s;
-        }
-
-        .quick-action:hover {
-            background-color: var(--primary-color);
-            color: white;
-        }
-
-        .section-title {
-            font-size: 1.5rem;
-            font-weight: 600;
-            margin-bottom: 1.5rem;
-            color: var(--text-dark);
-        }
-
-        .master-data-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 2rem;
-        }
-
-        .master-data-card {
-            background-color: #090f20;
-            border: 1px solid #1e293b;
-            border-radius: 0.5rem;
-            box-shadow: var(--shadow);
-            padding: 1rem;
-            transition: transform 0.2s, box-shadow 0.2s;
-            cursor: pointer;
-            text-decoration: none;
-            color: inherit;
-            display: block;
-        }
-
-        .master-data-card:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-lg);
-        }
-
-        .master-data-card-header {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            margin-bottom: 0.75rem;
-        }
-
-        .master-data-card-icon {
-            width: 32px;
-            height: 32px;
-            background-color: rgba(16, 185, 129, 0.2);
-            border: 1px solid rgba(16, 185, 129, 0.3);
-            border-radius: 0.375rem;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #10b981;
-        }
-
-        .master-data-card-icon svg {
-            width: 20px;
-            height: 20px;
-        }
-
-        .master-data-card-title {
-            font-size: 1rem;
-            font-weight: 600;
-            color: var(--text-dark);
-        }
-
-        .master-data-card-description {
-            color: var(--text-light);
-            font-size: 0.75rem;
-            line-height: 1.4;
-        }
-    </style>
-
     <!-- Information Section -->
     <h2 class="section-title">Information</h2>
     <div class="dashboard-grid">

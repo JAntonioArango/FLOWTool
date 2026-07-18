@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html lang="eng" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - CRIFlow</title>
+    <title>Login - FLOWTool</title>
     <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
 </head>
@@ -27,13 +27,17 @@
                     You have been logged out.
                 </div>
 
+
+                <!-- The text "(Use "admin" for demo)" was added only for Portfolio purposes -->
                 <div class="form-group">
-                    <label for="username" class="form-label">Username:</label>
+                    <label for="username" class="form-label">Username: </label>
+                    <p style="color: gray">(Use "admin" for demo)</p>
                     <input type="text" id="username" name="username" class="form-control" required>
                 </div>
 
                 <div class="form-group">
-                    <label for="password" class="form-label">Password:</label>
+                    <label for="password" class="form-label">Password: </label>
+                    <p style="color: gray">(Use "admin" for demo)</p>
                     <input type="password" id="password" name="password" class="form-control" required>
                 </div>
 

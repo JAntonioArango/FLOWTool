@@ -1,7 +1,7 @@
 services:
   mysql:
     image: mysql:8.0
-    container_name: criflow-mysql
+    container_name: flowtool-mysql
     restart: unless-stopped
     env_file:
       - .env
@@ -16,7 +16,7 @@ services:
       - db-data:/var/lib/mysql
       - ./src/main/resources/schema.sql:/docker-entrypoint-initdb.d/schema.sql
     networks:
-      - criflow-network
+      - flowtool-network
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s
@@ -27,7 +27,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: criflow-app
+    container_name: flowtool-app
     restart: unless-stopped
     env_file:
       - .env
@@ -42,7 +42,7 @@ services:
       mysql:
         condition: service_healthy
     networks:
-      - criflow-network
+      - flowtool-network
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 30s
@@ -55,5 +55,5 @@ volumes:
     driver: local
 
 networks:
-  criflow-network:
+  flowtool-network:
     driver: bridge

@@ -1,4 +1,4 @@
-# Multi-stage build for CRIFlow application
+# Multi-stage build for FLOWTool application
 
 # Stage 1: Build stage
 FROM eclipse-temurin:21-jdk AS build

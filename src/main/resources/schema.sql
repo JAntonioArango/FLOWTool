@@ -1,4 +1,4 @@
--- MySQL Database Schema for CRIFlow
+-- MySQL Database Schema for FLOWTool
 
 -- Create tables --
 

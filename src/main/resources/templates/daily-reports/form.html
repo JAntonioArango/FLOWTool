@@ -4,13 +4,7 @@
     <title>Daily Report Form</title>
     <link rel="icon" type="image/x-icon" th:href="@{/css/favicon.ico}">
     <link rel="stylesheet" th:href="@{/css/styles.css}">
-    <style>
-        /* Make calendar icon white in dark mode */
-        input[type="date"]::-webkit-calendar-picker-indicator {
-            filter: invert(1);
-            cursor: pointer;
-        }
-    </style>
+    <link rel="stylesheet" th:href="@{/css/date-input.css}">
 </head>
 <body>
 <nav th:replace="~{fragments/navbar :: navbar}"></nav>
