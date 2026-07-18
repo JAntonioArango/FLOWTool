@@ -1,6 +1,7 @@
 package com.roda.criflow.services;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,6 +11,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 public class DataPopulationService {
 
     private final PasswordEncoder passwordEncoder;
+
+    @Value("${ADMIN_USERNAME:}")
+    private String adminUsername;
+
+    @Value("${ADMIN_PASSWORD:}")
+    private String adminPassword;
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
@@ -21,9 +28,6 @@ public class DataPopulationService {
     @Transactional
     public void populateDatabase() {
         System.out.println("Starting database population...");
-
-        // Clear existing data (optional - be careful in production!)
-//        clearDatabase();
 
         populateUsers();
 //        populateProcedures();
@@ -37,28 +41,6 @@ public class DataPopulationService {
 //        populateNcs();
 
         System.out.println("Database population completed!");
-    }
-
-    private void clearDatabase() {
-        // Disable foreign key checks for truncation
-        jdbcTemplate.execute("SET FOREIGN_KEY_CHECKS = 0");
-
-        // Truncate tables in reverse dependency order
-        jdbcTemplate.execute("TRUNCATE TABLE ncs");
-        jdbcTemplate.execute("TRUNCATE TABLE activities");
-        jdbcTemplate.execute("TRUNCATE TABLE ops");
-        jdbcTemplate.execute("TRUNCATE TABLE quotas");
-        jdbcTemplate.execute("TRUNCATE TABLE defects");
-        jdbcTemplate.execute("TRUNCATE TABLE employees");
-        jdbcTemplate.execute("TRUNCATE TABLE procedures");
-        jdbcTemplate.execute("TRUNCATE TABLE machines");
-        jdbcTemplate.execute("TRUNCATE TABLE areas");
-        jdbcTemplate.execute("TRUNCATE TABLE projects_machines");
-        jdbcTemplate.execute("TRUNCATE TABLE users");
-        jdbcTemplate.execute("TRUNCATE TABLE employee_daily_reports");
-
-        // Re-enable foreign key checks
-        jdbcTemplate.execute("SET FOREIGN_KEY_CHECKS = 1");
     }
 
 //    CREATE TABLE IF NOT EXISTS `projects_machines` (
@@ -83,17 +65,27 @@ public class DataPopulationService {
     }
 
     private void populateUsers() {
+        if (adminUsername.isEmpty() || adminPassword.isEmpty()) {
+            System.out.println("ADMIN_USERNAME or ADMIN_PASSWORD not set; skipping admin seeding.");
+            return;
+        }
+        Integer count = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM users WHERE username = ?", Integer.class, adminUsername);
+        if (count != null && count > 0) {
+            System.out.println("Admin user already exists, skipping seeding.");
+            return;
+        }
         String sql = "INSERT INTO users (username, password, role) VALUES (?, ?, ?)";
-        jdbcTemplate.update(
-                sql,
-                "root",
-                passwordEncoder.encode("password"),
-                "ROLE_ADMIN"
-        );
-        System.out.println("Users populated");
+        jdbcTemplate.update(sql, adminUsername, passwordEncoder.encode(adminPassword), "ROLE_ADMIN");
+        System.out.println("Admin user created.");
     }
 
     private void populateAreas() {
+        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM areas", Integer.class);
+        if (count != null && count > 0) {
+            System.out.println("Areas already populated, skipping.");
+            return;
+        }
         String sql = "INSERT INTO areas (area_name) VALUES (?)";
         jdbcTemplate.update(sql, "Assembly");
         jdbcTemplate.update(sql, "Quality Control");
@@ -138,6 +130,11 @@ public class DataPopulationService {
     }
 
     private void populateEmployees() {
+        Integer count = jdbcTemplate.queryForObject("SELECT COUNT(*) FROM employees", Integer.class);
+        if (count != null && count > 0) {
+            System.out.println("Employees already populated, skipping.");
+            return;
+        }
         String sql = "INSERT INTO employees (employee_name, active) VALUES (?, ?)";
         jdbcTemplate.update(sql, "John Admin", true);
         jdbcTemplate.update(sql, "Jane Supervisor", true);

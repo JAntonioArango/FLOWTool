@@ -12,6 +12,7 @@ import com.roda.criflow.repository.OpRepository;
 import com.roda.criflow.repository.ProcedureRepository;
 import com.roda.criflow.repository.ProjectMachineRepository;
 import com.roda.criflow.repository.QuotaRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.CacheEvict;
@@ -60,7 +61,8 @@ public class ActivityService {
 
     @Cacheable(value = "activities", key = "#id")
     public Activity findActivityById(Long id) {
-        return activityRepository.findById(id).orElse(null);
+        return activityRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Activity not found with id: " + id));
     }
 
     @Transactional
@@ -130,7 +132,7 @@ public class ActivityService {
             Quota quota = getQuotaForActivity(activity);
             if (quota != null && quota.getSecondsPerUnit() != null) {
                 double productiveMinutes = (activity.getRealQuantity() * quota.getSecondsPerUnit()) / 60;
-                activity.setProductiveMinutes((long) productiveMinutes);
+                activity.setProductiveMinutes(Math.round(productiveMinutes));
             }
         }
     }

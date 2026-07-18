@@ -1,6 +1,9 @@
 package com.roda.criflow.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -17,12 +20,16 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank
+    @Size(min = 3, max = 50)
     @Column(name = "username")
     private String username;
 
     @Column(name = "password")
     private String password;
 
+    @NotBlank
+    @Pattern(regexp = "ROLE_ADMIN|ROLE_USER")
     @Column(name = "role")
     private String role;
 }

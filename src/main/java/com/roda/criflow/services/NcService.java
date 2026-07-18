@@ -43,7 +43,6 @@ public class NcService {
         existingNc.setOpId(nc.getOpId());
         existingNc.setQuantity(nc.getQuantity());
         existingNc.setProjectMachineId(nc.getProjectMachineId());
-        existingNc.setUpdatedAt(nc.getUpdatedAt());
         return ncRepository.save(existingNc);
     }
 

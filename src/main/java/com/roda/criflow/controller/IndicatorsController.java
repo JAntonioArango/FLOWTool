@@ -3,7 +3,7 @@ package com.roda.criflow.controller;
 import com.roda.criflow.dto.EfficiencyData;
 import com.roda.criflow.entities.Employee;
 import com.roda.criflow.repository.EmployeeRepository;
-import com.roda.criflow.repository.IndicatorService;
+import com.roda.criflow.services.IndicatorService;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;

@@ -1,5 +1,6 @@
 package com.roda.criflow.controller;
 
+import com.roda.criflow.dto.OpSearchResponseDto;
 import com.roda.criflow.entities.Nc;
 import com.roda.criflow.entities.Op;
 import com.roda.criflow.services.NcService;
@@ -41,14 +42,22 @@ public class NcController {
     }
 
     @GetMapping("/op-search/{opNumber}")
-    public ResponseEntity<Op> searchOpByNumber(@PathVariable String opNumber) {
+    public ResponseEntity<OpSearchResponseDto> searchOpByNumber(@PathVariable String opNumber) {
         try {
             if (opNumber == null || opNumber.trim().isEmpty()) {
                 return ResponseEntity.badRequest().build();
             }
 
             Op op = opService.findOpByOpNumber(Long.valueOf(opNumber.trim()));
-            return ResponseEntity.ok(op);
+            OpSearchResponseDto dto = new OpSearchResponseDto(
+                    op.getId(),
+                    String.valueOf(op.getOpNumber()),
+                    op.getProductReference(),
+                    op.getQuantity(),
+                    op.getProjectMachine() != null ? op.getProjectMachine().getId() : null,
+                    op.getProjectMachine() != null ? op.getProjectMachine().getName() : null
+            );
+            return ResponseEntity.ok(dto);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().build();
         } catch (EntityNotFoundException e) {

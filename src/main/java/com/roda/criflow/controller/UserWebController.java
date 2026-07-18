@@ -2,11 +2,13 @@ package com.roda.criflow.controller;
 
 import com.roda.criflow.entities.User;
 import com.roda.criflow.services.UserService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -37,7 +39,13 @@ public class UserWebController {
     }
 
     @PostMapping("/save")
-    public String saveUser(@ModelAttribute User user) {
+    public String saveUser(@Valid @ModelAttribute User user, BindingResult bindingResult) {
+        if (user.getId() == null && (user.getPassword() == null || user.getPassword().isBlank())) {
+            bindingResult.rejectValue("password", "NotBlank", "Password is required");
+        }
+        if (bindingResult.hasErrors()) {
+            return "users/form";
+        }
         if (user.getId() != null) {
             userService.updateUser(user.getId(), user);
         } else {

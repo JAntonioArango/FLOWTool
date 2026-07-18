@@ -6,6 +6,8 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.time.LocalDateTime;
+
 import static org.assertj.core.api.Assertions.assertThat;
 
 @DataJpaTest
@@ -26,8 +28,8 @@ public class NcTest {
         nc.setNcQuantity(5L);
         nc.setProductReference("REF123");
         nc.setProjectMachineId(1L);
-        nc.setCreatedAt("2023-01-01T10:00:00");
-        nc.setUpdatedAt("2023-01-01T10:00:00");
+        nc.setCreatedAt(LocalDateTime.of(2023, 1, 1, 10, 0, 0));
+        nc.setUpdatedAt(LocalDateTime.of(2023, 1, 1, 10, 0, 0));
 
         entityManager.persistAndFlush(nc);
 

@@ -3,11 +3,6 @@ spring:
     import: optional:file:.env[.properties]
   application:
     name: CRIFlow
-  security:
-    user:
-      name: user
-      password: password
-      roles: USER
 
   docker:
     compose:
@@ -34,30 +29,19 @@ spring:
 
   jpa:
     hibernate:
-      ddl-auto: update
-    show-sql: true
+      ddl-auto: validate
+    show-sql: false
     open-in-view: true
     database-platform: org.hibernate.dialect.MySQLDialect
     properties:
       hibernate:
         format_sql: true
-        enable_lazy_load_no_trans: true
-
-  logging:
-    level:
-      org:
-        hibernate:
-          SQL: INFO
-          type:
-            descriptor:
-              sql: TRACE
 
   sql:
     init:
       mode: never
 
   thymeleaf:
-    cache: false
     prefix: classpath:/templates/
     suffix: .html
     mode: HTML
@@ -78,3 +62,7 @@ spring:
 
   lifecycle:
     timeout-per-shutdown-phase: 30s
+
+logging:
+  level:
+    org.hibernate.SQL: WARN

@@ -14,6 +14,7 @@ import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -31,7 +32,10 @@ public class OpService {
     private final UserRepository userRepository;
     private final ActivityRepository activityRepository;
 
-    @CacheEvict(value = "ops", allEntries = true)
+    @Caching(evict = {
+            @CacheEvict(value = "ops", allEntries = true),
+            @CacheEvict(value = "opsList", allEntries = true)
+    })
     public Op createOp(Op op) {
         if (opRepository.existsByOpNumber(op.getOpNumber())) {
             throw new IllegalArgumentException("Op Number already exists: " + op.getOpNumber());
@@ -44,7 +48,10 @@ public class OpService {
         return opRepository.save(op);
     }
 
-    @CacheEvict(value = "ops", allEntries = true)
+    @Caching(evict = {
+            @CacheEvict(value = "ops", allEntries = true),
+            @CacheEvict(value = "opsList", allEntries = true)
+    })
     public Op updateOp(Long id, Op opDetails) {
         Op existingOp = findOpById(id);
         existingOp.setOpNumber(opDetails.getOpNumber());
@@ -63,7 +70,10 @@ public class OpService {
         return opRepository.save(existingOp);
     }
 
-    @CacheEvict(value = "ops", allEntries = true)
+    @Caching(evict = {
+            @CacheEvict(value = "ops", allEntries = true),
+            @CacheEvict(value = "opsList", allEntries = true)
+    })
     public void deleteOp(Long id) {
         Op existingOp = findOpById(id);
         opRepository.delete(existingOp);
@@ -87,12 +97,12 @@ public class OpService {
                 ));
     }
 
-    @Cacheable("ops")
+    @Cacheable("opsList")
     public Page<Op> getAllOps(Pageable pageable) {
         return opRepository.findAll(pageable);
     }
 
-    @Cacheable("ops")
+    @Cacheable("opsList")
     public Page<Op> searchOps(String searchType, String searchValue, Pageable pageable) {
         switch (searchType) {
             case "opNumber":

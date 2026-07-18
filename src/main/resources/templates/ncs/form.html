@@ -87,7 +87,7 @@ document.getElementById('searchOpBtn').addEventListener('click', function() {
         return;
     }
 
-    fetch(`/api/op-search/${opNumber}`)
+    fetch(`/api/ncs/op-search/${opNumber}`)
         .then(response => {
             if (!response.ok) {
                 throw new Error('OP not found');

@@ -133,7 +133,7 @@ public class ExcelProcessingService {
 
         String filename = file.getOriginalFilename();
 
-        if (!filename.endsWith(".xlsx") && !filename.endsWith(".xls")) {
+        if (filename == null || (!filename.endsWith(".xlsx") && !filename.endsWith(".xls"))) {
             throw new IllegalArgumentException("Only Excel files (.xlsx, .xls) are allowed");
         }
 
@@ -145,7 +145,7 @@ public class ExcelProcessingService {
     private Workbook createWorkbook(MultipartFile file) throws IOException {
         String filename = file.getOriginalFilename();
 
-        if (filename.endsWith(".xlsx")) {
+        if (filename != null && filename.endsWith(".xlsx")) {
             return new XSSFWorkbook(file.getInputStream());
         } else {
             return new HSSFWorkbook(file.getInputStream());
@@ -218,7 +218,7 @@ public class ExcelProcessingService {
             case BOOLEAN:
                 return String.valueOf(cell.getBooleanCellValue());
             case FORMULA:
-                return cell.getCellFormula();
+                return "N/A";
             default:
                 return "N/A";
         }

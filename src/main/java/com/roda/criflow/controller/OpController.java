@@ -9,6 +9,7 @@ import com.roda.criflow.repository.ProjectMachineRepository;
 import com.roda.criflow.repository.UserRepository;
 import com.roda.criflow.services.OpService;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -60,7 +61,7 @@ public class OpController {
     }
 
     @PostMapping
-    public ResponseEntity<Op> createOp(@RequestBody OpDto opDto) {
+    public ResponseEntity<Op> createOp(@Valid @RequestBody OpDto opDto) {
         User user = userRepository.findById(opDto.getUserId())
                 .orElseThrow(() -> new EntityNotFoundException("User not found"));
         ProjectMachine projectMachine = projectMachineRepository.findById(opDto.getProjectMachineId())
@@ -79,7 +80,7 @@ public class OpController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Op> updateOp(@PathVariable Long id, @RequestBody OpDto opDto) {
+    public ResponseEntity<Op> updateOp(@PathVariable Long id, @Valid @RequestBody OpDto opDto) {
         Op op = new Op();
         if (opDto.getProjectMachineId() != null) {
             ProjectMachine projectMachine = projectMachineRepository.findById(opDto.getProjectMachineId())

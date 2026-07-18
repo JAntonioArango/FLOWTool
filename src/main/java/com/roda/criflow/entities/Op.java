@@ -65,9 +65,6 @@ public class Op {
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
 
-    public Op(Long opNumber, String routeSheet, String productReference, Long quantity, Long projectMachineId, OpPriority opPriority, OpState opState) {
-    }
-
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

@@ -2,8 +2,6 @@ package com.roda.criflow.services;
 
 import com.roda.criflow.dto.EfficiencyData;
 import com.roda.criflow.repository.ActivityRepository;
-import com.roda.criflow.repository.DailyReportRepository;
-import com.roda.criflow.repository.IndicatorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
